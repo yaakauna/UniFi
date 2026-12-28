@@ -22,6 +22,7 @@ export type VendorId =
   | "unknown";
 
 export type DeviceKind =
+  | "proxy-node"
   | "mac-mini"
   | "macbook"
   | "ipad"

@@ -40,7 +40,7 @@ func (h devicesRoutes) register(mux *http.ServeMux) {
 		}
 		if body.Icon != nil {
 			switch *body.Icon {
-			case "", "mac-mini", "macbook", "iphone", "ipad", "watch", "apple-tv", "homepod", "pc-tower", "laptop", "phone", "phone-xiaomi", "phone-huawei", "phone-samsung", "router-ap", "mesh-ap", "ethernet-adapter", "tv", "console", "camera", "projector", "speaker", "smart-hub", "smart-plug", "ceiling-light", "vacuum", "ac", "appliance", "iot":
+			case "", "proxy-node", "mac-mini", "macbook", "iphone", "ipad", "watch", "apple-tv", "homepod", "pc-tower", "laptop", "phone", "phone-xiaomi", "phone-huawei", "phone-samsung", "router-ap", "mesh-ap", "ethernet-adapter", "tv", "console", "camera", "projector", "speaker", "smart-hub", "smart-plug", "ceiling-light", "vacuum", "ac", "appliance", "iot":
 			default:
 				writeAPIError(w, http.StatusBadRequest, httpx.CodeBadRequest, "invalid icon")
 				return

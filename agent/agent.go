@@ -7,6 +7,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -340,6 +341,14 @@ func (a *Agent) initRuntime(cfg Config) {
 	a.sub.autopilot.onEvent = (auditRoutes{a}).auditAutopilot
 	a.loadAliases()
 	a.clients.clientModels = loadClientModels(cfg.DataDir)
+	if dir := os.Getenv("UNIFI_PROFILE_DIR"); dir != "" {
+		if a.clients.clientModels == nil {
+			a.clients.clientModels = make(map[string]string)
+		}
+		for mac, model := range loadClientModels(dir) {
+			a.clients.clientModels[mac] = model
+		}
+	}
 	a.restoreRates()
 	a.sub.fan.RestorePersisted()
 	(opsBridge{a}).recoverPendingNikkiRollback()

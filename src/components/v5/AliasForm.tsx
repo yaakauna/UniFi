@@ -26,6 +26,7 @@ const icons = {
   "camera": "摄像头",
   "projector": "投影仪",
   "speaker": "音箱",
+  "proxy-node": "代理服务器 / 虚拟机",
   "smart-hub": "智能网关",
   "smart-plug": "插座",
   "ceiling-light": "灯具",

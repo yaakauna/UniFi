@@ -20,7 +20,7 @@ import {
 const BT_RULES: Array<[RegExp, DeviceKind]> = [
   [/马桶|toilet/, "smart-toilet"],
   [/门锁|\.lock\.|lock\./, "door-lock"],
-  [/体脂秤|体重秤|scale/, "smart-scale"],
+  [/体脂秤|体重秤|(?:^|[^a-z])scale(?=$|[^a-z])/, "smart-scale"],
   [/水浸|漏水|flood/, "water-leak"],
   [/门窗|窗户感应|门磁|magnet|dw2/, "window-sensor"],
   [/温湿度|sensor_ht|thermometer|miaomiaoce/, "temp-sensor"],
@@ -56,7 +56,7 @@ export function inferDeviceKind(name: string, hostname = "", mac = "", ip = ""):
 const IOT_SENSOR_RULES: Array<[RegExp, DeviceKind, string]> = [
   [/门锁|\.lock\./, "door-lock", tr("小米智能门锁")],
   [/马桶|toilet/, "smart-toilet", tr("智能马桶")],
-  [/体脂秤|scale/, "smart-scale", tr("米家体脂秤")],
+  [/体脂秤|(?:^|[^a-z])scale(?=$|[^a-z])/, "smart-scale", tr("米家体脂秤")],
   [/水浸|flood/, "water-leak", tr("水浸卫士")],
   [/温湿度|sensor_ht/, "temp-sensor", tr("智能温湿度计")],
   [/人在|occupy|presence/, "presence-sensor", tr("人在传感器")],
@@ -76,6 +76,10 @@ export function inferDeviceProfile(
   const s = `${name} ${hostname}`.toLowerCase();
   const macUp = mac.toUpperCase();
   const oui = resolveMacVendor(mac);
+
+  if (/\bproxmox\s+(?:vm|虚拟机)/.test(s)) {
+    return { kind: "proxy-node", zone: "internal", model: "Proxmox 虚拟机" };
+  }
 
   // Generic router / Mesh / AP matcher (never hardcoded home model or IP)
   if (/\bmesh\b|mesh[-_\s]?(?:ap|node)/.test(s)) {
