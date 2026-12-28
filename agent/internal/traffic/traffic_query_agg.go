@@ -394,6 +394,12 @@ func enrichTopDomainCountries(topDomains []TrafficRankRow, dipAgg map[string]*Ds
 		}
 	}
 	for i := range topDomains {
+		if topDomains[i].IsProxy {
+			if cc := exitCountry(topDomains[i].Egress); cc != "" {
+				topDomains[i].Country = cc
+				continue
+			}
+		}
 		if topDomains[i].Country != "" {
 			continue
 		}
@@ -405,11 +411,7 @@ func enrichTopDomainCountries(topDomains []TrafficRankRow, dipAgg map[string]*Ds
 			topDomains[i].Country = c
 			continue
 		}
-		if topDomains[i].IsProxy {
-			if c := extractFlagCountry(topDomains[i].Egress); c != "" {
-				topDomains[i].Country = c
-			}
-		}
+
 	}
 }
 

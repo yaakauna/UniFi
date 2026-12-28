@@ -386,7 +386,7 @@ func (tc *Collector) recordMihomoConnsLocked(payload ConnectionSnapshot, baselin
 			tick.clientDown[clientKey] += dDown
 			tick.clientUp[clientKey] += dUp
 		}
-		if conn.country == "" {
+		if isProxy || conn.country == "" {
 			conn.country = resolveConnectionCountry(conn, egress, host, ruleKey, isProxy)
 		}
 		accountMihomoRouteTotals(bk, tick, conn, egress, host, isProxy, dDown, dUp, inc)

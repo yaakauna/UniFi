@@ -250,3 +250,15 @@ func TestProxyExitFlagAndBackfillAttribution(t *testing.T) {
 		t.Fatalf("expected topDomain country=US, got %+v", topDomains)
 	}
 }
+
+func TestNamedExitCountry(t *testing.T) {
+	conn := LiveConnection{country: "CN"}
+	for name, want := range map[string]string{"HK-Hy2": "HK", "HK-VLESS_Reality_Vision": "HK", "SanJose-Chain-Reality": "US", "Ashburn-Direct-Hy2": "US", "🇯🇵 Tokyo": "JP", "HK_Fallback": "CN", "unknown": "CN"} {
+		if got := resolveConnectionCountry(conn, name, "example.cn", "", true); got != want {
+			t.Errorf("%s: %q want %q", name, got, want)
+		}
+	}
+	if resolveConnectionCountry(conn, "DIRECT", "", "", false) != "CN" {
+		t.Fatal("direct GeoIP lost")
+	}
+}

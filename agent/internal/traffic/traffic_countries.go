@@ -190,23 +190,36 @@ func inferDomainCountry(host, rule string, r *countryResolver) string {
 	return ""
 }
 
-// resolveConnectionCountry resolves the country for a live Mihomo connection when
-// DestinationIP GeoIP is absent (e.g. Fake-IP / remote-DNS proxy flows).
-// Priority: 1) real DestinationIP GeoIP, 2) explicit proxy exit flag ISO-2,
-// 3) factual domain / GeoIP rule metadata.
-func resolveConnectionCountry(conn LiveConnection, egress, host, ruleKey string, isProxy bool) string {
-	if conn.country != "" {
-		return conn.country
+// Match the leaf name, never an intermediate fallback or policy group.
+func exitCountry(name string) string {
+	if cc := extractFlagCountry(name); cc != "" {
+		return cc
 	}
+	prefix, _, ok := strings.Cut(strings.TrimSpace(name), "-")
+	if ok {
+		switch strings.ToLower(prefix) {
+		case "hk":
+			return "HK"
+		case "sanjose", "ashburn":
+			return "US"
+		}
+	}
+	return ""
+}
+
+func resolveConnectionCountry(conn LiveConnection, egress, host, ruleKey string, isProxy bool) string {
 	if isProxy {
-		if c := extractFlagCountry(egress); c != "" {
-			return c
+		if cc := exitCountry(egress); cc != "" {
+			return cc
 		}
 		for _, ch := range conn.Chains {
-			if c := extractFlagCountry(ch); c != "" {
-				return c
+			if cc := extractFlagCountry(ch); cc != "" {
+				return cc
 			}
 		}
+	}
+	if conn.country != "" {
+		return conn.country
 	}
 	return inferDomainCountry(host, ruleKey, nil)
 }
@@ -297,7 +310,7 @@ func backfillRegionStats(
 			if !ps.IsProxy {
 				continue
 			}
-			cc := extractFlagCountry(egress)
+			cc := exitCountry(egress)
 			if cc == "" {
 				cc = extractFlagCountry(ps.Chain)
 			}
@@ -383,12 +396,16 @@ func readCountryDB(path string) *countryResolver {
 // Loading and retrying happen outside the telemetry, query and archive locks.
 // A missing or malformed file must never stop normal traffic collection.
 func (tc *Collector) WatchCountryDB(ctx context.Context) {
+	path := localCountries
+	if _, err := os.Stat("/etc/openclash/Country.mmdb"); err == nil {
+		path = "/etc/openclash/Country.mmdb"
+	}
 	var last os.FileInfo
 	for {
 		wait := 5 * time.Minute
-		if st, err := os.Stat(localCountries); err == nil {
+		if st, err := os.Stat(path); err == nil {
 			if last == nil || !os.SameFile(st, last) || !st.ModTime().Equal(last.ModTime()) || st.Size() != last.Size() {
-				if resolver := readCountryDB(localCountries); resolver != nil {
+				if resolver := readCountryDB(path); resolver != nil {
 					tc.countries.Store(resolver)
 					last = st
 				}
