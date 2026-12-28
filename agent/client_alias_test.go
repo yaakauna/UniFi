@@ -151,3 +151,24 @@ func TestClientAliasWriteFailure(t *testing.T) {
 	expectAliasStatus(t, aliasRequest(m, aliasTestMAC, "unsaved"), 500)
 	checkAliasState(t, a, map[string]string{})
 }
+
+func TestClientAliasIconReload(t *testing.T) {
+	a, _ := aliasTestAgent(t)
+	icon := "mac-mini"
+	if err := a.setClientProfile(aliasTestMAC, "Mini", &icon); err != nil {
+		t.Fatal(err)
+	}
+	restarted := &Agent{life: agentLifecycle{cfg: a.life.cfg}}
+	restarted.loadAliases()
+	if restarted.clients.icons[aliasTestMAC] != icon || restarted.clients.aliases[aliasTestMAC] != "Mini" {
+		t.Fatal("profile not restored")
+	}
+	icon = ""
+	if err := a.setClientProfile(aliasTestMAC, "", &icon); err != nil {
+		t.Fatal(err)
+	}
+	restarted.loadAliases()
+	if len(restarted.clients.icons)+len(restarted.clients.aliases) != 0 {
+		t.Fatal("profile not cleared")
+	}
+}

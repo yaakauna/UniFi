@@ -123,6 +123,7 @@ func (a *Agent) publishTelemetryLocked() {
 	// on the private snapshot, without mutating slices shared with observers.
 	a.clients.mu.Lock()
 	for i := range clients {
+		clients[i].Icon = a.clients.icons[clients[i].MAC]
 		clients[i].Alias = a.clients.aliases[clients[i].MAC]
 	}
 	a.clients.mu.Unlock()

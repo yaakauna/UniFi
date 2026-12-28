@@ -375,7 +375,7 @@ export function ClientDetailView({
       type="button"
       onClick={onStartEditAlias}
       className="group inline-flex max-w-full min-w-0 items-center gap-1.5 text-left text-[length:var(--u5-fs-lg)] font-semibold tracking-[-0.015em] text-[var(--u5-ink)] hover:text-[var(--u5-blue)]"
-      title={tr("点击修改设备备注名")}
+      title={tr("编辑名称和图标")}
     >
       <span className="truncate">{client.alias || client.name}</span>
       <Pencil size={13} className="shrink-0 text-[var(--u5-ink-3)] opacity-60 group-hover:opacity-100" />

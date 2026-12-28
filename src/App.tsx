@@ -207,10 +207,10 @@ const ActiveModuleView = memo(function ActiveModuleView({
               });
             }
           }}
-          onUpdateAlias={async (id, alias) => {
+          onUpdateAlias={async (id, alias, icon) => {
             const target = telemetryStore.getSnapshot().clients.find((c) => c.id === id);
             if (!target?.mac) return false;
-            const ok = await sendLiveClientAlias(target.mac, alias);
+            const ok = await sendLiveClientAlias(target.mac, alias, icon);
             if (ok) void telemetryStore.refreshNow();
             return ok;
           }}

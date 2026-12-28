@@ -91,6 +91,7 @@ export interface ClientDevice {
   id: string;
   name: string;
   alias?: string;
+  icon?: DeviceKind;
   hostname: string;
   model: string;
   mac: string;

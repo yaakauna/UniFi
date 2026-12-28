@@ -287,7 +287,7 @@ export function OverviewWanSection({
           value={sidebarTab}
           onChange={onSidebarTabChange}
           options={[
-            { id: "wan1", label: "AX6" },
+            { id: "wan1", label: "WAN" },
             { id: "tailscale", label: "Tailscale · .154" },
           ]}
         />

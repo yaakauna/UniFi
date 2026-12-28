@@ -230,6 +230,7 @@ export interface LiveTelemetryPayload {
     ip: string;
     hostname: string;
     alias?: string;
+    icon?: import("../../types/network").DeviceKind;
     model?: string;
     fixedIp?: boolean;
     online: boolean;

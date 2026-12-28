@@ -26,7 +26,7 @@ interface ClientsV5Props {
   onSelectClient: (id: string) => void;
   onCloseClient: () => void;
   onToggleFixedIp: (id: string) => void;
-  onUpdateAlias: (id: string, alias: string) => Promise<boolean>;
+  onUpdateAlias: (id: string, alias: string, icon?: string) => Promise<boolean>;
   onOpenPolicy?: (mac: string) => void;
   onOpenTimeline?: (mac?: string) => void;
   onOpenFlows?: (clientQuery?: string) => void;
@@ -160,8 +160,10 @@ export function ClientsV5({
           editingAlias={editingAlias}
           aliasFormSlot={
             <AliasForm key={activeClient.id}
-              initial={activeClient.alias || activeClient.name}
-              save={(alias) => onUpdateAlias(activeClient.id, alias)}
+              initial={activeClient.alias || ""}
+              placeholder={activeClient.name}
+              initialIcon={activeClient.icon || ""}
+              save={(alias, icon) => onUpdateAlias(activeClient.id, alias, icon)}
               close={() => setEditingAlias(false)}
             />
           }

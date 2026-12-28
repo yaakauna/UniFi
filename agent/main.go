@@ -219,7 +219,7 @@ func main() {
 	if os.Getenv("UNIFI_READ_ONLY") == "1" {
 		next := handler
 		handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if !(r.Method == http.MethodPost && (r.URL.Path == "/api/v1/auth/login" || r.URL.Path == "/api/v1/auth/logout")) && r.Method != http.MethodGet && r.Method != http.MethodHead {
+			if !(r.Method == http.MethodPost && (r.URL.Path == "/api/v1/auth/login" || r.URL.Path == "/api/v1/auth/logout" || r.URL.Path == "/api/v1/clients/alias")) && r.Method != http.MethodGet && r.Method != http.MethodHead {
 				http.Error(w, "UniFi read-only preview", http.StatusForbidden)
 				return
 			}

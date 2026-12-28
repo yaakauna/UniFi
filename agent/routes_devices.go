@@ -25,20 +25,30 @@ func (h devicesRoutes) register(mux *http.ServeMux) {
 			return
 		}
 		var body struct {
-			MAC   string `json:"mac"`
-			Alias string `json:"alias"`
+			MAC   string  `json:"mac"`
+			Alias string  `json:"alias"`
+			Icon  *string `json:"icon"`
 		}
 		if err := decodeJSONBody(w, r, &body, 4096); err != nil {
 			writeDecodeJSONError(w, err, "bad json")
 			return
 		}
-		if body.MAC == "" {
+		mac, err := net.ParseMAC(body.MAC)
+		if err != nil || len(mac) != 6 || len([]rune(body.Alias)) > 64 {
 			writeAPIError(w, http.StatusBadRequest, httpx.CodeBadRequest, "bad json")
 			return
 		}
-		key := strings.ToUpper(body.MAC)
+		if body.Icon != nil {
+			switch *body.Icon {
+			case "", "mac-mini", "macbook", "iphone", "ipad", "watch", "apple-tv", "homepod", "pc-tower", "laptop", "phone", "phone-xiaomi", "phone-huawei", "phone-samsung", "router-ap", "mesh-ap", "ethernet-adapter", "tv", "console", "camera", "projector", "speaker", "smart-hub", "smart-plug", "ceiling-light", "vacuum", "ac", "appliance", "iot":
+			default:
+				writeAPIError(w, http.StatusBadRequest, httpx.CodeBadRequest, "invalid icon")
+				return
+			}
+		}
+		key := strings.ToUpper(mac.String())
 		aliasVal := strings.TrimSpace(body.Alias)
-		if saveErr := a.setClientAlias(key, aliasVal); saveErr != nil {
+		if saveErr := a.setClientProfile(key, aliasVal, body.Icon); saveErr != nil {
 			log.Printf("devices: save alias for %s failed: %v", key, saveErr)
 			writeAPIError(w, http.StatusInternalServerError, httpx.CodeInternalError, "保存别名失败")
 			return

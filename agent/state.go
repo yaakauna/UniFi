@@ -17,7 +17,12 @@ import (
 	"time"
 )
 
-func (a *Agent) aliasFile() string        { return filepath.Join(a.life.cfg.DataDir, "aliases.json") }
+func (a *Agent) aliasFile() string {
+	if dir := os.Getenv("UNIFI_PROFILE_DIR"); dir != "" {
+		return filepath.Join(dir, "aliases.json")
+	}
+	return filepath.Join(a.life.cfg.DataDir, "aliases.json")
+}
 func speedTestFilePath(dir string) string { return filepath.Join(dir, "speedtest.json") }
 func speedHistoryFilePath(dir string) string {
 	return filepath.Join(dir, "speed-history.json")
@@ -138,6 +143,15 @@ func (a *Agent) loadAliases() {
 		loaded = make(map[string]string)
 	}
 	a.clients.mu.Lock()
+	// Keep the original MAC-to-alias format. Icon keys are reserved on disk only.
+	icons := make(map[string]string)
+	for k, v := range loaded {
+		if mac, ok := strings.CutPrefix(k, "icon:"); ok {
+			icons[mac] = v
+			delete(loaded, k)
+		}
+	}
+	a.clients.icons = icons
 	a.clients.aliases = loaded
 	a.clients.mu.Unlock()
 	a.clients.aliasesCorrupt.Store(false)
@@ -146,6 +160,9 @@ func (a *Agent) loadAliases() {
 // setClientAlias serializes the entire read-modify-write, without holding
 // the client-identity mutex over file I/O or waiting for the SQLite writer.
 func (a *Agent) setClientAlias(mac, alias string) error {
+	return a.setClientProfile(mac, alias, nil)
+}
+func (a *Agent) setClientProfile(mac, alias string, icon *string) error {
 	a.clients.aliasMu.Lock()
 	defer a.clients.aliasMu.Unlock()
 
@@ -155,6 +172,7 @@ func (a *Agent) setClientAlias(mac, alias string) error {
 
 	a.clients.mu.Lock()
 	next := maps.Clone(a.clients.aliases)
+	icons := maps.Clone(a.clients.icons)
 	a.clients.mu.Unlock()
 	if next == nil {
 		next = make(map[string]string)
@@ -164,7 +182,21 @@ func (a *Agent) setClientAlias(mac, alias string) error {
 	} else {
 		next[mac] = alias
 	}
-	b, err := json.MarshalIndent(next, "", "  ")
+	if icons == nil {
+		icons = make(map[string]string)
+	}
+	if icon != nil {
+		if *icon == "" {
+			delete(icons, mac)
+		} else {
+			icons[mac] = *icon
+		}
+	}
+	disk := maps.Clone(next)
+	for k, v := range icons {
+		disk["icon:"+k] = v
+	}
+	b, err := json.MarshalIndent(disk, "", "  ")
 	if err != nil {
 		return err
 	}
@@ -172,6 +204,7 @@ func (a *Agent) setClientAlias(mac, alias string) error {
 		return err
 	}
 	a.clients.mu.Lock()
+	a.clients.icons = icons
 	a.clients.aliases = next
 	a.clients.mu.Unlock()
 	(dbBridge{a}).syncAliasToDB(mac, alias)

@@ -172,6 +172,7 @@ type ClientTelemetry struct {
 	IP            string    `json:"ip"`
 	Hostname      string    `json:"hostname"`
 	Alias         string    `json:"alias,omitempty"`
+	Icon          string    `json:"icon,omitempty"`
 	Model         string    `json:"model,omitempty"`
 	FixedIP       bool      `json:"fixedIp"`
 	Online        bool      `json:"online"`

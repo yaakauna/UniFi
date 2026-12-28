@@ -245,12 +245,12 @@ export async function saveLiveNikkiRules(
   }
 }
 
-export async function sendLiveClientAlias(mac: string, alias: string): Promise<boolean> {
+export async function sendLiveClientAlias(mac: string, alias: string, icon?: string): Promise<boolean> {
   try {
     const res = await httpRaw("/api/v1/clients/alias", {
       signal: AbortSignal.timeout(10000),
       method: "POST",
-      body: { mac, alias },
+      body: { mac, alias, icon },
     });
     return await parseActionOk(res);
   } catch (err) {

@@ -148,6 +148,7 @@ type agentClientIdentity struct {
 	mu               sync.Mutex
 	aliasMu          sync.Mutex // serializes alias writers; never acquire while holding mu
 	aliases          map[string]string
+	icons            map[string]string
 	aliasesCorrupt   atomic.Bool
 	clientModels     map[string]string
 	ipToName         map[string]string
