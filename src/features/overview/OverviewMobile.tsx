@@ -1,3 +1,4 @@
+import { showHostTools, visibleModule } from "../../lib/consoleModules";
 const showWireless = false;
 import { tr } from "../../i18n/index.ts";
 import {
@@ -161,10 +162,10 @@ export function OverviewMobile({
             <Laptop size={14} className="text-[var(--u5-ink-3)]" />
             <span>{onlineCount}</span>
           </button>
-          <button type="button" onClick={onOpenDocker} className="inline-flex items-center gap-1 active:opacity-70" aria-label={tr("运行容器")}>
+          {showHostTools && (<button type="button" onClick={onOpenDocker} className="inline-flex items-center gap-1 active:opacity-70" aria-label={tr("运行容器")}>
             <Container size={14} className="text-[var(--u5-ink-3)]" />
             <span>{runningDocker}</span>
-          </button>
+          </button>)}
         </div>
       </div>
 
@@ -243,8 +244,8 @@ export function OverviewMobile({
         <WifiSignalRuler dots={signalDots} compact />
       </section>)}
 
-      <section className="grid grid-cols-3 gap-2.5">
-        {shortcuts.map((item) => {
+      <section className={showHostTools ? "grid grid-cols-3 gap-2.5" : "grid"}>
+        {shortcuts.filter(item => visibleModule(item.id)).map((item) => {
           const Icon = item.icon;
           return (
             <button
@@ -296,7 +297,7 @@ export function OverviewMobile({
             <ChevronRight size={14} className="text-[var(--u5-ink-3)]" />
           </span>
         </button>
-        <button type="button" onClick={onOpenDrive} className="flex min-h-[48px] w-full items-center justify-between px-4 py-2.5 text-left active:bg-[var(--u5-hover)]">
+        {showHostTools && (<button type="button" onClick={onOpenDrive} className="flex min-h-[48px] w-full items-center justify-between px-4 py-2.5 text-left active:bg-[var(--u5-hover)]">
           <span className="text-[var(--u5-ink)]">{tr("存储与运行时间")}</span>
           <span className="u5-mono inline-flex items-center gap-1.5 text-[length:var(--u5-fs-base)] text-[var(--u5-ink-2)]">
             <span>
@@ -305,7 +306,7 @@ export function OverviewMobile({
             </span>
             <ChevronRight size={14} className="text-[var(--u5-ink-3)]" />
           </span>
-        </button>
+        </button>)}
       </section>
     </div>
   );

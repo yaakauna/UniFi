@@ -1,3 +1,4 @@
+import { visibleModule, showHostTools } from "../../lib/consoleModules";
 import { tr } from "../../i18n/index.ts";
 import React from "react";
 import { LiveRefresh, pollVisible } from "../../engine/visiblePolling";
@@ -304,7 +305,7 @@ export function MobileConsoleV6({ snap, unreadAlarms, onNavigate }: MobileConsol
       </div>
 
       {renderGroup(tr("安全与管控"), securityRows)}
-      {renderGroup(tr("服务与系统"), serviceRows)}
+      {renderGroup(showHostTools ? tr("服务与系统") : tr("系统设置"), serviceRows.filter(row => visibleModule(row.dest)))}
     </div>
   );
 }

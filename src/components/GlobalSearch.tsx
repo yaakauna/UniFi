@@ -1,3 +1,4 @@
+import { visibleModule } from "../lib/consoleModules";
 import { tr } from "../i18n/index.ts";
 import { CloseButton } from "./ui/Primitives";
 import React, {
@@ -229,7 +230,7 @@ function buildSearchIndex(
       target: { kind: "page", module: "drive", tab: "usage" },
     });
   }
-  return items;
+  return items.filter(({ target }) => target.kind !== "page" || visibleModule(target.module));
 }
 
 /** Everything searchable, built only from data already in memory. */
@@ -389,7 +390,7 @@ function SearchEmptyPanel({
       <div>
         <div className="mb-2.5 text-[length:var(--u5-fs-sm)] font-semibold tracking-wide text-[var(--u5-ink-3)]">{tr("常用模块")}</div>
         <div className="flex flex-wrap gap-2">
-          {QUICK_MODULES.map((mod) => {
+          {QUICK_MODULES.filter(({ target }) => target.kind !== "page" || visibleModule(target.module)).map((mod) => {
             const Icon = mod.icon;
             return (
               <button

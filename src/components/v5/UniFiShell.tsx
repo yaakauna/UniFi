@@ -1,3 +1,4 @@
+import { visibleModule } from "../../lib/consoleModules";
 import { tr } from "../../i18n/index.ts";
 import { DockGlass } from "./DockGlass";
 import React, { useEffect, useRef, useState } from "react";
@@ -330,7 +331,7 @@ export function UniFiShell({
 
           <div className="u5-rail-sep" />
 
-          {RAIL_SERVICES.map((item) => {
+          {RAIL_SERVICES.filter(item => visibleModule(item.id)).map((item) => {
             const Icon = item.icon;
             const on = activeModule === item.id;
             return (
