@@ -397,8 +397,8 @@ func enrichTopDomainCountries(topDomains []TrafficRankRow, dipAgg map[string]*Ds
 		if topDomains[i].IsProxy {
 			if cc := exitCountry(topDomains[i].Egress); cc != "" {
 				topDomains[i].Country = cc
-				continue
 			}
+			continue
 		}
 		if topDomains[i].Country != "" {
 			continue

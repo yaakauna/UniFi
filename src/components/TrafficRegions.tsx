@@ -69,6 +69,15 @@ export const TrafficRegions = memo(function TrafficRegions({
   onSelectCode?: (code: string) => void;
 }) {
   const {rows, peak, unknown} = trafficByRegion(data);
+  const directGap = data.summary.directDown + data.summary.directUp - rows.reduce((n, r) => n + r.direct, 0);
+  const proxyGap = data.summary.proxyDown + data.summary.proxyUp - rows.reduce((n, r) => n + r.proxy, 0);
+  const split = directGap >= 0 && proxyGap >= 0 && directGap + proxyGap === unknown;
+  const unknownLabel = split ? (
+    <span className="flex flex-col gap-1">
+      <span>{tr("直连未识别 {0}", fmtBytes(directGap))}</span>
+      <span>{tr("代理未识别 {0}", fmtBytes(proxyGap))}</span>
+    </span>
+  ) : tr("未识别 {0}", fmtBytes(unknown));
   const [highlight, setHighlight] = useState("");
   const [hover, setHover] = useState("");
   const [page, setPage] = useState(0);
@@ -248,7 +257,7 @@ export const TrafficRegions = memo(function TrafficRegions({
                           className="inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--u5-ink-3)]"
                           aria-hidden="true"
                         />
-                        <span>{tr("未识别 {0}", fmtBytes(unknown))}</span>
+                        {unknownLabel}
                       </span>
                     </td>
                     {expandable ? (
@@ -286,7 +295,7 @@ export const TrafficRegions = memo(function TrafficRegions({
             <div>{tr("暂无可定位流量")}</div>
             {unknown > 0 && (
               <div className="mt-2 u5-mono text-[var(--u5-ink-2)]">
-                {tr("未识别 {0}{1}", fmtBytes(unknown), unknownPct >= 0.1 ? ` (${unknownPct.toFixed(1)}%)` : "")}
+                {unknownLabel}
               </div>
             )}
           </div>

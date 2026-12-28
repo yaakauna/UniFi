@@ -262,3 +262,21 @@ func TestNamedExitCountry(t *testing.T) {
 		t.Fatal("direct GeoIP lost")
 	}
 }
+
+func TestDomesticFallback(t *testing.T) {
+	for _, tc := range []struct{ host, rule, want string }{
+		{"example.org", "GeoSite (cn)", "CN"}, {"example.org", "RuleSet (ChinaMedia)", "CN"},
+		{"i0.HDSLB.com.", "", "CN"}, {"sns.xhscdn.com", "", "CN"}, {"notxhscdn.com", "", ""},
+		{"xhscdn.com.example.org", "GeoSite (geolocation-!cn)", ""},
+	} {
+		if got := inferDomainCountry(tc.host, tc.rule, nil); got != tc.want {
+			t.Errorf("%+v: %q", tc, got)
+		}
+	}
+	if resolveConnectionCountry(LiveConnection{country: "JP"}, "DIRECT", "i0.hdslb.com", "GeoSite (cn)", false) != "JP" {
+		t.Fatal("overrode GeoIP")
+	}
+	if resolveConnectionCountry(LiveConnection{}, "unknown", "i0.hdslb.com", "", true) != "" {
+		t.Fatal("assigned proxy to destination")
+	}
+}

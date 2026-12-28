@@ -70,6 +70,11 @@ test("regional overview uses the home origin, fine lines per direction and actua
   };
   const { rows, unknown } = trafficByRegion(data);
   assert.equal(unknown, 40);
+  const split = render(TrafficRegions, { data: { ...data, summary: {
+    ...data.summary, directDown: 110, directUp: 20, proxyDown: 20, proxyUp: 10,
+  } } });
+  assert.match(split, /直连未识别 30 B/);
+  assert.match(split, /代理未识别 10 B/);
   assert.deepEqual(rows.map(x => x.code), ["CN", "JP"]);
   const overview = render(TrafficRegions, { data });
   assert.equal(overview.match(/data-route="direct"/g)?.length, 5);

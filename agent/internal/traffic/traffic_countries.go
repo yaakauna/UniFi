@@ -180,7 +180,18 @@ func inferDomainCountry(host, rule string, r *countryResolver) string {
 			return inner
 		}
 	}
-	lh := strings.ToLower(strings.TrimSpace(host))
+	lh := strings.TrimSuffix(strings.ToLower(strings.TrimSpace(host)), ".")
+	// Only use explicit domestic policy matches and label-bounded service domains
+	// when the destination IP has no usable country.
+	switch strings.ToLower(strings.TrimSpace(rule)) {
+	case "geosite (cn)", "ruleset (chinamedia)", "ruleset (chinaip)", "ruleset (chinadomain)":
+		return "CN"
+	}
+	for _, suffix := range []string{"hdslb.com", "bilivideo.com", "bilibili.com", "xhscdn.com", "xiaohongshu.com", "kuiniuca.com"} {
+		if lh == suffix || strings.HasSuffix(lh, "."+suffix) {
+			return "CN"
+		}
+	}
 	if strings.HasSuffix(lh, ".cn") || rule == "DomainSuffix (cn)" || rule == "RuleSet (domestic_non_ip)" || strings.HasPrefix(rule, "RuleSet (cn_") {
 		return "CN"
 	}
@@ -220,6 +231,9 @@ func resolveConnectionCountry(conn LiveConnection, egress, host, ruleKey string,
 	}
 	if conn.country != "" {
 		return conn.country
+	}
+	if isProxy {
+		return ""
 	}
 	return inferDomainCountry(host, ruleKey, nil)
 }

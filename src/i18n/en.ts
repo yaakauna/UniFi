@@ -358,6 +358,8 @@ export const EN: Record<string, string> = {
   "{0} / 直连 {1} / 代理 {2}": "{0} / direct {1} / proxy {2}",
   "流量目的地": "Traffic destinations",
   "直连按目标 IP，代理按出口节点归因": "Direct by destination IP, proxy by exit node",
+  "直连未识别 {0}": "Unlocated direct {0}",
+  "代理未识别 {0}": "Unlocated proxy {0}",
   "流量归属地区": "Traffic by region",
   "直连": "Direct",
   "从家庭网关到全部访问地区。每种颜色的线越多，当前时段流量越大": "From the home gateway to every visited region. More lines of a color mean more traffic in this period.",
