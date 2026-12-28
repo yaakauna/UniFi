@@ -480,7 +480,7 @@ export function OverviewClientsSection({
                 <td className="u5-mono py-2 text-[length:var(--u5-fs-sm)] text-[var(--u5-ink-2)]">{c.ip}</td>
                 <td className="u5-mono py-2 text-[length:var(--u5-fs-sm)] text-[var(--u5-ink-2)]">
                   {c.band === "wired" ? (
-                    tr("有线直连")
+                    tr("有线")
                   ) : (
                     <>
                       <span>{c.band === "5g" ? "5 GHz" : c.band === "wifi" ? "Wi-Fi" : "2.4 GHz"}</span>

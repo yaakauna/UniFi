@@ -36,7 +36,7 @@ export function formatBandLabel(client: ClientDevice): string {
     if (typeof client.linkSpeedMbps === "number" && client.linkSpeedMbps > 0) {
       return tr("有线 {0}", client.linkSpeedMbps >= 1000 ? `${client.linkSpeedMbps / 1000}GbE` : `${client.linkSpeedMbps}M`);
     }
-    return tr("有线直连");
+    return tr("有线");
   }
   if (client.band === "wifi") return "Wi-Fi";
   return client.band ? client.band.toUpperCase() : tr("未知");

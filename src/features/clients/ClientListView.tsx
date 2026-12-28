@@ -168,7 +168,7 @@ function ClientTableRow({
           {c.gateway ? (c.gateway === "both" ? "两边均有连接记录" : c.mac) : c.band === "wired"
             ? typeof linkSpeed === "number" && linkSpeed > 0
               ? tr("有线 {0}", linkSpeed >= 1000 ? `${linkSpeed / 1000}GbE` : `${linkSpeed}M`)
-              : tr("有线直连")
+              : tr("有线")
             : c.ssid
               ? c.band && c.ssid.toLowerCase().includes(c.band.toLowerCase())
                 ? c.ssid

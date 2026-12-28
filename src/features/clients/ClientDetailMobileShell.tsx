@@ -131,7 +131,7 @@ export function ClientDetailMobileShell({
               </span>
               <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-[var(--u5-blue)]">
                 {client.band !== "wired" && <Wifi size={14} />}
-                <span>{client.band === "wired" ? tr("有线直连") : client.ssid || bandLabel}</span>
+                <span>{client.band === "wired" ? tr("有线") : client.ssid || bandLabel}</span>
               </span>
             </div>
 

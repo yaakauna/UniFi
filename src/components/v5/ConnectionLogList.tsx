@@ -23,8 +23,8 @@ export function formatBandText(band?: string, ssid?: string): string {
   if (b === "5g") return "5 GHz";
   if (b === "2.4g") return "2.4 GHz";
   if (b === "iot") return "2.4 GHz IoT";
-  if (b === "wired") return tr("有线直连");
-  if (ssid && /有线直连|^Wired/.test(ssid)) return tr("有线直连");
+  if (b === "wired") return tr("有线");
+  if (ssid && /有线直连|^Wired/.test(ssid)) return tr("有线");
   return "";
 }
 
