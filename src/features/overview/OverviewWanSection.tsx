@@ -291,7 +291,7 @@ export function OverviewWanSection({
           onChange={onSidebarTabChange}
           options={[
             { id: "wan1", label: "WAN" },
-            { id: "tailscale", label: "Tailscale · .154" },
+            { id: "tailscale", label: "Tailscale" },
           ]}
         />
 
@@ -461,7 +461,7 @@ export function OverviewWanSection({
         </div>
         <div className="flex flex-col text-[length:var(--u5-fs-sm)]">
           <div className="flex items-center justify-between gap-3 py-[2px]">
-            <span className="shrink-0 whitespace-nowrap text-[var(--u5-ink-2)]">Tailscale · .154</span>
+            <span className="shrink-0 whitespace-nowrap text-[var(--u5-ink-2)]">Tailscale</span>
             <span className="u5-mono truncate text-right font-medium text-[var(--u5-ink)]">
               {snap.tailscale.online ? (snap.tailscale.exitNode ? "出口节点在线" : "在线") : tr("未连接")}
             </span>

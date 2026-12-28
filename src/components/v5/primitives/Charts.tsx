@@ -57,6 +57,7 @@ export function ProbeVendorLogo({ id, size = 16 }: { id: string; size?: number }
 const DEFAULT_VENDOR_PROBES = [
   { id: "cn", label: tr("阿里云 · 直连"), host: "www.aliyun.com" },
   { id: "apple", label: tr("Apple · 直连"), host: "www.apple.com" },
+  { id: "cloudflare", label: "Cloudflare · Proxies", host: "www.cloudflare.com" },
   { id: "google", label: "Google · Proxies", host: "www.google.com" },
   { id: "ai", label: tr("AI · 圣何塞"), host: "ai.probe" },
 ];

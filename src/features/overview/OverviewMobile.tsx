@@ -279,7 +279,7 @@ export function OverviewMobile({
           </span>
         </button>
         <div className="flex min-h-[48px] items-center justify-between px-4 py-2.5">
-          <span className="text-[var(--u5-ink)]">Tailscale · .154</span>
+          <span className="text-[var(--u5-ink)]">Tailscale</span>
           <span className={`u5-mono text-[length:var(--u5-fs-base)] ${snap.tailscale.online ? "text-[var(--u5-ok)]" : "text-[var(--u5-ink-3)]"}`}>
             {snap.tailscale.online ? (snap.tailscale.exitNode ? "出口节点在线" : "在线") : tr("离线")}
           </span>

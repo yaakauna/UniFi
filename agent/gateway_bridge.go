@@ -152,6 +152,7 @@ func NewHealthPinger(ping func(context.Context, string) (float64, string)) *Heal
 		in.Targets = []gw.PingTarget{
 			{ID: "cn", Label: "阿里云 · 直连", Host: "www.aliyun.com"},
 			{ID: "apple", Label: "Apple · 直连", Host: "www.apple.com"},
+			{ID: "cloudflare", Label: "Cloudflare · Proxies", Host: "www.cloudflare.com"},
 			{ID: "google", Label: "Google · Proxies", Host: "www.google.com"},
 			{ID: "ai", Label: "AI · 圣何塞", Host: "ai.probe"},
 		}
@@ -262,6 +263,8 @@ func (g gatewayBridge) probeHealthTarget(c context.Context, h string) (float64, 
 			return gw.MihomoDelayProbe(c, "https://www.aliyun.com/robots.txt", []string{"DIRECT"}, true, opsBridge(g).mihomoReqCtx)
 		case "www.apple.com":
 			return gw.MihomoDelayProbe(c, "https://www.apple.com/robots.txt", []string{"DIRECT"}, true, opsBridge(g).mihomoReqCtx)
+		case "www.cloudflare.com":
+			return gw.MihomoDelayProbe(c, "https://www.cloudflare.com/cdn-cgi/trace", []string{group}, true, opsBridge(g).mihomoReqCtx)
 		case "www.google.com":
 			return gw.MihomoDelayProbe(c, "https://www.google.com/generate_204", []string{group}, true, opsBridge(g).mihomoReqCtx)
 		case "ai.probe":
