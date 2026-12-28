@@ -1,3 +1,4 @@
+import { VpsUsage } from "./VpsUsage";
 import { tr } from "../../i18n/index.ts";
 import { DeviceIcon } from "../../components/DeviceIcon";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -607,6 +608,7 @@ function ProxyOverviewMobile({
               onSelectCode={setSelectedRegionCode}
               onInspectDomain={onInspectFlows}
             />
+            <VpsUsage data={analytics} />
           </>
         ) : (
           <div className="flex flex-col gap-2.5">
@@ -893,6 +895,7 @@ export function ProxyOverviewTab({
                 onSelectCode={(selected) => setRegionCode((prev) => ({ ...prev, selected }))}
                 onInspectDomain={onInspectFlows}
               />
+              <VpsUsage data={analytics} />
             </>
           ) : (
             <div className="flex flex-col gap-3">
