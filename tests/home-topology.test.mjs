@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { createServer } from "vite";
 
 let graph;
+let norm;
+let baseSnap;
+let history;
 let vite;
 
 test.before(async () => {
@@ -14,6 +17,9 @@ test.before(async () => {
     server: { middlewareMode: true, watch: null, hmr: false, ws: false },
   });
   graph = await vite.ssrLoadModule("/src/features/topology/homeGraph.ts");
+  norm = await vite.ssrLoadModule("/src/engine/normalize/clientsAndPorts.ts");
+  baseSnap = await vite.ssrLoadModule("/src/engine/normalize/baseSnapshot.ts");
+  history = await vite.ssrLoadModule("/src/features/clients/useClientsHistory.ts");
 });
 
 test.after(() => vite.close());
@@ -80,4 +86,28 @@ test("Any device outside PVE guests, Mac mini, and core infra defaults to Xiaomi
   assert.deepEqual(graph.route("ap", "wan", false), ["ap", "sw", "ax", "ont"]);
   assert.deepEqual(graph.route("ap", "wan", true), ["ap", "sw", "pve", "ow", "pve", "sw", "ax", "ont"]);
   assert.deepEqual(graph.route("ap", "plex", true), ["ap", "sw", "pve", "plex"]);
+});
+
+test("Client proxy policy reflects gateway instead of forcing rule for AX6 direct devices", () => {
+  const base = baseSnap.createLiveBaseSnapshot();
+  const clients = norm.normalizeClients(base, {
+    timestamp: 1000,
+    mihomo: { mode: "rule" },
+    clients: [
+      { mac: "02:00:00:00:00:01", ip: "10.0.0.172", gateway: "ax6", online: true },
+      { mac: "02:00:00:00:00:02", ip: "10.0.0.124", gateway: "dhcp", online: true },
+      { mac: "02:00:00:00:00:03", ip: "10.0.0.39", gateway: "71", online: true },
+      { mac: "02:00:00:00:00:04", ip: "10.0.0.254", gateway: "both", online: true },
+      { mac: "02:00:00:00:00:05", ip: "10.0.0.240", gateway: "unknown", online: true },
+    ],
+  });
+  const byIp = Object.fromEntries(clients.map((c) => [c.ip, c.policy]));
+  assert.equal(byIp["10.0.0.172"], "direct");
+  assert.equal(byIp["10.0.0.124"], "direct");
+  assert.equal(byIp["10.0.0.39"], "rule");
+  assert.equal(byIp["10.0.0.254"], "mixed");
+  assert.equal(byIp["10.0.0.240"], "unknown");
+  assert.equal(history.formatPolicyLabel("direct"), "直连");
+  assert.equal(history.formatPolicyLabel("rule"), "智能分流");
+  assert.equal(history.formatPolicyLabel("unknown"), "—");
 });

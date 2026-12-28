@@ -259,7 +259,9 @@ function ClientGovernanceSection({
                 ? "text-[var(--u5-ink-2)]"
                 : client.policy === "direct"
                   ? "text-[var(--u5-ok)]"
-                  : "text-[var(--u5-blue)]"
+                  : client.policy === "unknown"
+                    ? "text-[var(--u5-ink-3)]"
+                    : "text-[var(--u5-blue)]"
             }`}
           >
             {policyLabel}

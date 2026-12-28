@@ -43,8 +43,11 @@ export function formatBandLabel(client: ClientDevice): string {
 
 export function formatPolicyLabel(policy: ClientDevice["policy"]): string {
   if (policy === "rule") return tr("智能分流");
-  if (policy === "direct") return tr("本地直连");
-  return policy;
+  if (policy === "global") return tr("全局代理");
+  if (policy === "mixed") return tr("部分经 .71");
+  if (policy === "direct") return tr("直连");
+  if (policy === "unknown") return "—";
+  return policy.toUpperCase();
 }
 
 interface TaggedThroughputState {

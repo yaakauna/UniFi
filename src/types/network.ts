@@ -84,7 +84,17 @@ export type ConnectionType = "wired-2.5g" | "wired-1g" | "wifi-7" | "wifi-6" | "
 
 export type AccessBand = "wired" | "5g" | "2.4g" | "iot" | "vpn";
 
-export type ProxyPolicy = "rule" | "direct" | "hk" | "jp" | "sg" | "tw" | "us-clean";
+export type ProxyPolicy =
+  | "rule"
+  | "direct"
+  | "global"
+  | "mixed"
+  | "unknown"
+  | "hk"
+  | "jp"
+  | "sg"
+  | "tw"
+  | "us-clean";
 
 export type SecurityZoneId = "internal" | "iot" | "vpn" | "external" | "gateway";
 

@@ -7,6 +7,7 @@ import {
 } from "../../components/v5/KubaiIcons";
 import type { ApRadioNode, ClientDevice, NetworkSnapshot } from "../../types/network";
 import { HardwareGlyph } from "../../components/HardwareGlyph";
+import { formatPolicyLabel } from "./useClientsHistory";
 import { deviceControlState, type ControlStatus } from "../../components/control/controlModel";
 import { wifiSignalTextClass } from "../../lib/signalTone";
 import { CapsuleSeg, InlineSparkline, MobileGlassHeader, OutlineSeg, fmtCompactRate, fmtGb } from "../../components/v5/UniFiPrimitives";
@@ -184,10 +185,12 @@ function ClientTableRow({
               ? "text-[var(--u5-ink-2)]"
               : c.policy === "direct"
                 ? "text-[var(--u5-ok)]"
-                : "text-[var(--u5-blue)]"
+                : c.policy === "unknown"
+                  ? "text-[var(--u5-ink-3)]"
+                  : "text-[var(--u5-blue)]"
           }`}
         >
-          {c.policy === "rule" ? tr("智能分流") : c.policy === "direct" ? tr("本地直连") : c.policy.toUpperCase()}
+          {formatPolicyLabel(c.policy)}
         </span>
       </td>
       <td className="u5-mono text-[length:var(--u5-fs-sm)]">

@@ -224,6 +224,8 @@ export function normalizeClients(
   const rawClients = Array.isArray(live.clients) ? live.clients : [];
   const nextClients: ClientDevice[] = [];
   const sameSample = finiteNum(live.timestamp) === base.sampledAt;
+  const mihomoMode: ClientDevice["policy"] =
+    live.mihomo?.mode === "global" || live.mihomo?.mode === "direct" ? live.mihomo.mode : "rule";
 
   for (const c of rawClients) {
     if (!c || typeof c !== "object" || typeof c.mac !== "string") continue;
@@ -325,7 +327,14 @@ export function normalizeClients(
       totalTxGb: apTotals ? finiteNum(c.totalTxGb) : undefined,
       historyRx: nextRateHistory(online, rxMbps, sameSample, previous?.online, previous?.historyRx, c.historyRx),
       historyTx: nextRateHistory(online, txMbps, sameSample, previous?.online, previous?.historyTx, c.historyTx),
-      policy: "rule",
+      policy:
+        c.gateway === "ax6" || c.gateway === "dhcp"
+          ? "direct"
+          : c.gateway === "both"
+            ? "mixed"
+            : c.gateway === "unknown"
+              ? "unknown"
+              : mihomoMode,
       topApps: previous?.topApps && previous.topApps.length === 0 ? previous.topApps : [],
       blockedAdsToday: 0,
     });
