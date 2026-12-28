@@ -5,6 +5,7 @@ import type { ClientDevice, NetworkSnapshot } from "../../types/network";
 import { HardwareGlyph } from "../HardwareGlyph";
 import { IspCarrierLogo } from "../IspCarrierLogo";
 import { carrierHopMs, fmtHop } from "../../features/clients/LatencyTest";
+import { isAx6000AttachedClient } from "../../features/topology/homeGraph";
 
 interface ClientPathStripProps {
   client: ClientDevice;
@@ -21,35 +22,41 @@ function HopLine({ hop, className = "" }: { hop: { airNext?: boolean }; classNam
  * Device --(5G -48 dBm)--> Access Point --(2.5G)--> N150 Gateway --(14 ms)--> ISP
  */
 export function ClientPathStrip({ client, snap, compact }: ClientPathStripProps) {
-  const isWired = client.band === "wired";
   const matchedAp = client.uplinkNodeId
     ? snap.apNodes.find((a) => a.id === client.uplinkNodeId)
     : undefined;
-  const apName = isWired
-    ? ""
-    : matchedAp?.name ||
-      client.uplinkLabel ||
-      (client.uplinkNodeId && client.uplinkNodeId !== "router" ? client.uplinkNodeId : tr("无线 AP"));
+  const underAx6000 = !matchedAp && snap.apNodes.length === 0 && isAx6000AttachedClient(client.ip);
+  const isWired = client.band === "wired" && !underAx6000;
+  const apName = underAx6000
+    ? "小米 AX6000"
+    : isWired
+      ? ""
+      : matchedAp?.name ||
+        client.uplinkLabel ||
+        (client.uplinkNodeId && client.uplinkNodeId !== "router" ? client.uplinkNodeId : tr("无线 AP"));
 
-  const meshAp = /mesh|无线/i.test(`${matchedAp?.model} ${matchedAp?.backhaul}`);
+  const meshAp = !underAx6000 && /mesh|无线/i.test(`${matchedAp?.model} ${matchedAp?.backhaul}`);
   const apChannel = client.band === "5g" ? matchedAp?.channel5g : matchedAp?.channel24g;
 
   const linkSpeed = client.linkSpeedMbps;
-  const hop1Link = isWired
-    ? typeof linkSpeed === "number" && linkSpeed >= 1000
-      ? tr("{0}G 有线", linkSpeed / 1000)
-      : typeof linkSpeed === "number" && linkSpeed > 0
-        ? tr("{0}M 有线", linkSpeed)
-        : tr("有线直连")
-    : `${client.band ? client.band.toUpperCase() : tr("未知")}${typeof client.signalDbm === "number" && client.signalDbm < 0 ? ` ${client.signalDbm} dBm` : ""}`;
+  const hop1Link = underAx6000
+    ? tr("无线 / Mesh")
+    : isWired
+      ? typeof linkSpeed === "number" && linkSpeed >= 1000
+        ? tr("{0}G 有线", linkSpeed / 1000)
+        : typeof linkSpeed === "number" && linkSpeed > 0
+          ? tr("{0}M 有线", linkSpeed)
+          : tr("有线直连")
+      : `${client.band ? client.band.toUpperCase() : tr("未知")}${typeof client.signalDbm === "number" && client.signalDbm < 0 ? ` ${client.signalDbm} dBm` : ""}`;
 
-  const apBackhaulLabel =
-    matchedAp?.backhaul ||
-    (typeof matchedAp?.backhaulSpeedMbps === "number" && matchedAp.backhaulSpeedMbps > 0
-      ? matchedAp.backhaulSpeedMbps >= 1000
-        ? `${matchedAp.backhaulSpeedMbps / 1000}G`
-        : `${matchedAp.backhaulSpeedMbps}M`
-      : tr("上联"));
+  const apBackhaulLabel = underAx6000
+    ? "2.5G LAN"
+    : matchedAp?.backhaul ||
+      (typeof matchedAp?.backhaulSpeedMbps === "number" && matchedAp.backhaulSpeedMbps > 0
+        ? matchedAp.backhaulSpeedMbps >= 1000
+          ? `${matchedAp.backhaulSpeedMbps / 1000}G`
+          : `${matchedAp.backhaulSpeedMbps}M`
+        : tr("上联"));
 
   const wanOffline = snap.wanOnline === false;
   const ispName = snap.router?.ispDisplay || snap.router?.ispName || tr("运营商 WAN");
@@ -90,10 +97,12 @@ export function ClientPathStrip({ client, snap, compact }: ClientPathStripProps)
           {
             icon: (size: "sm" | "md") => <HardwareGlyph kind={meshAp ? "mesh" : "ap"} size={size} />,
             title: apName,
-            sub: [
-              client.ssid && !/有线直连|^Wired/.test(client.ssid) ? client.ssid : tr("无线 AP"),
-              apChannel ?? "",
-            ],
+            sub: underAx6000
+              ? [gwHost.includes(".") ? gwHost.replace(/\.\d+$/, ".2") : ".2", tr("Mesh 主节点")]
+              : [
+                  client.ssid && !/有线直连|^Wired/.test(client.ssid) ? client.ssid : tr("无线 AP"),
+                  apChannel ?? "",
+                ],
             airNext: meshAp,
             linkNext: apBackhaulLabel,
             tone: (matchedAp?.online ?? true) ? ("ok" as const) : ("muted" as const),

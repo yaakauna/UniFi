@@ -67,3 +67,17 @@ test("Proxmox 1 and Proxmox 2 guest inventories match cabling record and resolve
   assert.equal(graph.nodeIp(graph.byId("mac"), prefix), "10.0.10.39");
   assert.equal(graph.nodeIp(graph.byId("sw"), prefix), "");
 });
+
+test("Any device outside PVE guests, Mac mini, and core infra defaults to Xiaomi AX6000", () => {
+  // PVE 1 guests (.71, .254, .154, .28, .189), PVE 2 guests (.27, .29), Mac mini (.39), core infra (.1, .2, .25, .76, .239)
+  for (const oct of [1, 2, 25, 27, 28, 29, 39, 71, 76, 154, 189, 239, 254]) {
+    assert.equal(graph.isAx6000AttachedClient(`10.0.0.${oct}`), false, `expected .${oct} to be fixed`);
+  }
+  // Wireless / newly discovered / unknown-IP clients all attach to AX6000
+  for (const ip of ["10.0.0.43", "10.0.0.124", "10.0.0.172", "10.0.0.211", "10.0.0.249", ""]) {
+    assert.equal(graph.isAx6000AttachedClient(ip), true, `expected ${ip || "(empty)"} to attach under AX6000`);
+  }
+  assert.deepEqual(graph.route("ap", "wan", false), ["ap", "sw", "ax", "ont"]);
+  assert.deepEqual(graph.route("ap", "wan", true), ["ap", "sw", "pve", "ow", "pve", "sw", "ax", "ont"]);
+  assert.deepEqual(graph.route("ap", "plex", true), ["ap", "sw", "pve", "plex"]);
+});

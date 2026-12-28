@@ -47,8 +47,7 @@ export interface TopologyNodeCardProps {
   interactive: boolean;
   onClick: () => void;
   hostSummary?: {
-    onlineCount: number;
-    totalCount: number;
+    label: string;
     expanded: boolean;
     onToggle: () => void;
   };
@@ -130,9 +129,7 @@ export function TopologyNodeCard({
             hostSummary.onToggle();
           }}
         >
-          <span>
-            {hostSummary.onlineCount}/{hostSummary.totalCount} {tr("虚拟机 / 容器")}
-          </span>
+          <span>{hostSummary.label}</span>
           {hostSummary.expanded ? <IconChevronDown size={13} /> : <IconChevronRight size={13} />}
         </button>
       )}
@@ -143,9 +140,11 @@ export function TopologyNodeCard({
 export function ClientGrid({
   clients,
   onSelectClient,
+  selectedClientId,
 }: {
   clients: ClientDevice[];
-  onSelectClient: (id: string) => void;
+  onSelectClient: (client: ClientDevice) => void;
+  selectedClientId?: string | null;
 }) {
   if (clients.length === 0) {
     return (
@@ -161,12 +160,13 @@ export function ClientGrid({
         const tx = c.txMbps ?? 0;
         const rx = c.rxMbps ?? 0;
         const hasRate = c.online && (tx > 0.005 || rx > 0.005);
+        const isSelected = selectedClientId === c.id;
         return (
           <button
             key={c.id}
             type="button"
-            onClick={() => onSelectClient(c.id)}
-            className={`ht-client-row ${c.online ? "" : "is-off"}`}
+            onClick={() => onSelectClient(c)}
+            className={`ht-client-row ${c.online ? "" : "is-off"} ${isSelected ? "border-[var(--u5-blue)] bg-[var(--u5-selected)]" : ""}`}
           >
             <DeviceIcon kind={c.kind} mac={c.mac} ip={c.ip} name={displayName} size={28} dim={!c.online} />
             <div className="min-w-0 flex-1">
@@ -270,7 +270,7 @@ export function LogicalOverview({
 }
 
 export function PathInspectorPanel({
-  source,
+  sourceKey,
   target,
   sourceOptions,
   targetOptions,
@@ -279,17 +279,19 @@ export function PathInspectorPanel({
   routeBasisNote,
   gwUncertain,
   activePath,
+  dynamicClientName,
   displayNameOf,
 }: {
-  source: NodeId;
+  sourceKey: string;
   target: RouteTarget;
-  sourceOptions: Array<{ value: NodeId; label: string; icon?: React.ReactNode }>;
+  sourceOptions: Array<{ value: string; label: string; icon?: React.ReactNode }>;
   targetOptions: Array<{ value: RouteTarget; label: string; icon?: React.ReactNode }>;
-  onSourceChange: (next: NodeId) => void;
+  onSourceChange: (next: string) => void;
   onTargetChange: (next: RouteTarget) => void;
   routeBasisNote: string;
   gwUncertain: boolean;
   activePath: NodeId[];
+  dynamicClientName?: string;
   displayNameOf: (node: HomeTopologyNode) => string;
 }) {
   return (
@@ -300,10 +302,10 @@ export function PathInspectorPanel({
         </span>
         <UniFiSelect
           ariaLabel={tr("选择起点设备")}
-          value={source}
+          value={sourceKey}
           onChange={onSourceChange}
           options={sourceOptions}
-          className="min-w-[176px]"
+          className="min-w-[190px]"
         />
         <span className="text-[var(--u5-ink-3)]">→</span>
         <span className="text-[length:var(--u5-fs-sm)] font-medium text-[var(--u5-ink-2)]">
@@ -323,6 +325,12 @@ export function PathInspectorPanel({
 
       {!gwUncertain && activePath.length > 0 && (
         <div className="ht-hops" aria-label={tr("通信路径节点")}>
+          {dynamicClientName && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="ht-hop-chip">{dynamicClientName}</span>
+              <span className="ht-hop-sep is-air">⇢</span>
+            </span>
+          )}
           {activePath.map((id, idx) => {
             const prev = activePath[idx - 1];
             const isAirHop = (prev === "ap" && id === "mesh") || (prev === "mesh" && id === "ap");
@@ -370,7 +378,7 @@ export function TopologyLegend() {
       </span>
       <span className="ht-legend-item">
         <span className="ht-legend-line is-air" />
-        {tr("无线回程")}
+        {tr("无线 / Mesh")}
       </span>
       <span className="ht-legend-item">
         <span className="ht-legend-line is-vm" />
@@ -385,6 +393,10 @@ export function PhysicalTopologyMap({
   busHot,
   pveExpanded,
   backupExpanded,
+  apExpanded,
+  apClients,
+  selectedDynamicClientId,
+  onSelectApClient,
   renderCard,
   renderBranch,
 }: {
@@ -392,6 +404,10 @@ export function PhysicalTopologyMap({
   busHot: { left: boolean; right: boolean };
   pveExpanded: boolean;
   backupExpanded: boolean;
+  apExpanded: boolean;
+  apClients: ClientDevice[];
+  selectedDynamicClientId: string | null;
+  onSelectApClient: (client: ClientDevice) => void;
   renderCard: (id: NodeId) => React.ReactNode;
   renderBranch: (id: NodeId) => React.ReactNode;
 }) {
@@ -418,6 +434,40 @@ export function PhysicalTopologyMap({
           </div>
           <div>
             {renderBranch("ap")}
+            {apExpanded && apClients.length > 0 && (
+              <div className="ht-guests is-wireless">
+                {apClients.map((c) => {
+                  const label = c.alias || c.name || c.ip || c.mac;
+                  const isHot = selectedDynamicClientId === c.id;
+                  return (
+                    <div key={c.id} className={`ht-branch ${isHot ? "is-hot" : ""}`}>
+                      <div className="ht-link" />
+                      <button
+                        type="button"
+                        onClick={() => onSelectApClient(c)}
+                        className={`ht-node is-interactive ${isHot ? "is-hot" : ""} ${c.online ? "" : "is-off"}`}
+                      >
+                        <div className="ht-node-head">
+                          <span className="ht-node-icon">
+                            <DeviceIcon kind={c.kind} mac={c.mac} ip={c.ip} name={label} size={22} dim={!c.online} />
+                          </span>
+                          <div className="ht-node-meta">
+                            <div className="ht-node-title">
+                              <span className="ht-node-title-text">{label}</span>
+                              <span className="ht-dot" data-state={c.online ? "online" : "offline"} />
+                            </div>
+                            <div className="ht-node-sub u5-mono">
+                              {c.ip ? `.${c.ip.split(".").pop()} · ` : ""}
+                              {gatewayLabel(c)}
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
             {renderBranch("mesh")}
             {renderBranch("mac")}
           </div>
@@ -443,6 +493,58 @@ export const LOGICAL_GATEWAY_GROUPS: ReadonlyArray<{
     match: (c) => !["71", "ax6", "dhcp", "both"].includes(c.gateway ?? ""),
   },
 ];
+
+export function countLogicalGateways(clients: readonly ClientDevice[]): {
+  via71: number;
+  viaAx6: number;
+  both: number;
+  unknown: number;
+} {
+  let via71 = 0;
+  let viaAx6 = 0;
+  let both = 0;
+  let unknown = 0;
+  for (const c of clients) {
+    if (c.ip?.endsWith(".1")) continue;
+    if (c.gateway === "71") via71++;
+    else if (c.gateway === "ax6" || c.gateway === "dhcp") viaAx6++;
+    else if (c.gateway === "both") both++;
+    else unknown++;
+  }
+  return { via71, viaAx6, both, unknown };
+}
+
+export function buildSourceOptions(
+  fixedNodes: readonly HomeTopologyNode[],
+  clientByOctet: Map<number, ClientDevice>,
+  ax6000Clients: readonly ClientDevice[],
+  displayNameOf: (n: HomeTopologyNode) => string,
+): Array<{ value: string; label: string; icon?: React.ReactNode }> {
+  const fixedOpts = fixedNodes.map((n) => {
+    const c = n.octet != null ? clientByOctet.get(n.octet) : undefined;
+    const label = `${displayNameOf(n)}${n.octet != null ? ` · .${n.octet}` : ""}`;
+    return {
+      value: n.id as string,
+      label,
+      icon: c ? (
+        <DeviceIcon kind={c.kind} mac={c.mac} ip={c.ip} name={label} size={18} />
+      ) : (
+        <HardwareGlyph kind={n.glyph} size="xs" />
+      ),
+    };
+  });
+  const axOpts = ax6000Clients.map((c) => {
+    const oct = c.ip?.split(".").pop();
+    const name = c.alias || c.name || c.ip || c.mac;
+    const label = `${name}${oct ? ` · .${oct}` : ""} (AX6000)`;
+    return {
+      value: `client:${c.id}`,
+      label,
+      icon: <DeviceIcon kind={c.kind} mac={c.mac} ip={c.ip} name={name} size={18} dim={!c.online} />,
+    };
+  });
+  return [...fixedOpts, ...axOpts];
+}
 
 export function describeRouteBasis(
   gwUncertain: boolean,

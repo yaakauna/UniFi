@@ -218,6 +218,19 @@ export const byId = (id: NodeId): HomeTopologyNode => NODE_MAP.get(id)!;
 export const pveGuests = HOME_NODES.filter((n) => n.parent === "pve");
 export const backupGuests = HOME_NODES.filter((n) => n.parent === "backup");
 export const sourceNodes = HOME_NODES.filter((n) => n.canBeSource);
+export const fixedOctets = new Set<number>(
+  HOME_NODES.map((n) => n.octet).filter((o): o is number => o != null),
+);
+
+/**
+ * Any discovered device outside the fixed wired/Proxmox inventory
+ * (5 guests on .76, 2 guests on .25, Mac mini wired to AX3000, and core infra)
+ * defaults to attaching under Xiaomi AX6000 Mesh.
+ */
+export function isAx6000AttachedClient(ip?: string): boolean {
+  const oct = ipLastOctet(ip);
+  return oct == null || !fixedOctets.has(oct);
+}
 
 export type RouteTarget = "wan" | "plex" | "ts";
 

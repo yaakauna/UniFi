@@ -335,6 +335,14 @@
   border-left-color: var(--ht-line-hot);
 }
 
+.ht-guests.is-wireless .ht-branch {
+  border-left: 2px dashed var(--u5-blue);
+}
+
+.ht-guests.is-wireless .ht-link::before {
+  border-top: 2px dashed var(--u5-blue);
+}
+
 .ht-guests .ht-link {
   position: absolute;
   top: 50%;

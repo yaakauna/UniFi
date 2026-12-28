@@ -3,17 +3,16 @@ import { tr } from "../../i18n/index.ts";
 import type { ClientDevice, NetworkSnapshot } from "../../types/network";
 import { createLiveBaseSnapshot } from "../../engine/liveAdapter";
 import { shallowEqual, useTelemetrySlice, type TelemetryState } from "../../store/telemetryStore";
-import { DeviceIcon } from "../DeviceIcon";
 import { HardwareGlyph } from "../HardwareGlyph";
 import { HomeFloorplan } from "../HomeFloorplan";
 import { IconSearch } from "./KubaiIcons";
 import { CapsuleSeg, UniFiCheckbox, fmtMbps } from "./UniFiPrimitives";
 import {
-  HOME_NODES,
   activeBusColumns,
   backupGuests,
   byId,
   ipLastOctet,
+  isAx6000AttachedClient,
   isEdgeInPath,
   nodeIp,
   pveGuests,
@@ -31,6 +30,8 @@ import {
   PathInspectorPanel,
   PhysicalTopologyMap,
   TopologyNodeCard,
+  buildSourceOptions,
+  countLogicalGateways,
   describeRouteBasis,
   type NodeStatus,
 } from "../../features/topology/HomeTopologyParts";
@@ -55,7 +56,7 @@ function resolveNodeStatus(
   id: NodeId,
   client: ClientDevice | undefined,
   snap: NetworkSnapshot,
-  guestOnline: Record<string, boolean>,
+  downstreamOnline: Record<string, boolean>,
 ): { state: NodeStatus; note?: string } {
   if (id === "ont") return snap.wanOnline ? { state: "online" } : { state: "unmonitored" };
   if (id === "ax") {
@@ -67,9 +68,11 @@ function resolveNodeStatus(
       ? { state: "online" }
       : { state: "offline" };
   }
-  if (id === "pve" || id === "backup") {
+  if (id === "pve" || id === "backup" || id === "ap") {
     if (client?.online) return { state: "online" };
-    if (guestOnline[id]) return { state: "online", note: tr("宿主机运行中") };
+    if (downstreamOnline[id]) {
+      return { state: "online", note: id === "ap" ? tr("下属终端在线") : tr("宿主机运行中") };
+    }
     return client ? { state: "offline" } : { state: "unmonitored" };
   }
   if (client) return { state: client.online ? "online" : "offline" };
@@ -94,9 +97,8 @@ export function TopologyV5({
   );
 
   const [mode, setMode] = useState<TopologyMode>("physical");
-  const [pveOpen, setPveOpen] = useState(true);
-  const [backupOpen, setBackupOpen] = useState(true);
-  const [source, setSource] = useState<NodeId>("mac");
+  const [expanded, setExpanded] = useState({ pve: true, backup: true, ap: false });
+  const [sourceKey, setSourceKey] = useState<string>("mac");
   const [target, setTarget] = useState<RouteTarget>("wan");
   const [query, setQuery] = useState("");
   const [showOffline, setShowOffline] = useState(true);
@@ -127,42 +129,62 @@ export function TopologyV5({
     return alias && !/^\d+\.\d+\.\d+\.\d+$/.test(alias) ? alias : node.name;
   };
 
-  const guestOnline = useMemo(
+  const allAx6000Clients = useMemo(
+    () => snap.clients.filter((c) => isAx6000AttachedClient(c.ip)),
+    [snap.clients],
+  );
+
+  const downstreamOnline = useMemo(
     () => ({
       pve:
         snap.freshness === "live" ||
         pveGuests.some((g) => g.octet != null && clientByOctet.get(g.octet)?.online),
       backup: backupGuests.some((g) => g.octet != null && clientByOctet.get(g.octet)?.online),
+      ap:
+        Boolean(clientByOctet.get(239)?.online) ||
+        Boolean(clientByOctet.get(39)?.online) ||
+        allAx6000Clients.some((c) => c.online),
     }),
-    [snap.freshness, clientByOctet],
+    [snap.freshness, clientByOctet, allAx6000Clients],
   );
 
   const pathMode = mode === "path";
-  const srcGw = findClient(source)?.gateway;
+  const isDynamicSource = sourceKey.startsWith("client:");
+  const dynamicClient = useMemo(
+    () =>
+      isDynamicSource
+        ? allAx6000Clients.find((c) => `client:${c.id}` === sourceKey)
+        : undefined,
+    [isDynamicSource, allAx6000Clients, sourceKey],
+  );
+  const resolvedSourceNode: NodeId = dynamicClient ? "ap" : ((sourceKey as NodeId) || "mac");
+
+  const srcClient = dynamicClient ?? findClient(resolvedSourceNode);
+  const srcGw = srcClient?.gateway;
   const via71 =
     srcGw === "71" ||
-    ((srcGw === "both" || srcGw === "unknown" || !srcGw) && Boolean(byId(source).defaultVia71));
+    (!dynamicClient &&
+      (srcGw === "both" || srcGw === "unknown" || !srcGw) &&
+      Boolean(byId(resolvedSourceNode).defaultVia71));
   const gwUncertain =
     target === "wan" &&
-    source !== "ow" &&
+    resolvedSourceNode !== "ow" &&
     !via71 &&
     !["ax6", "dhcp"].includes(srcGw ?? "") &&
-    !["pve", "backup", "mesh", "ct", "ct2"].includes(source);
+    (Boolean(dynamicClient) ||
+      !["pve", "backup", "mesh", "ct", "ct2"].includes(resolvedSourceNode));
 
   const activePath = useMemo(
-    () => (pathMode && !gwUncertain ? route(source, target, via71) : []),
-    [pathMode, gwUncertain, source, target, via71],
+    () => (pathMode && !gwUncertain ? route(resolvedSourceNode, target, via71) : []),
+    [pathMode, gwUncertain, resolvedSourceNode, target, via71],
   );
   const pathSet = useMemo(() => new Set<NodeId>(activePath), [activePath]);
   const busHot = useMemo(() => activeBusColumns(activePath), [activePath]);
 
-  const pveExpanded = pveOpen || (pathMode && pveGuests.some((g) => pathSet.has(g.id)));
-  const backupExpanded = backupOpen || (pathMode && backupGuests.some((g) => pathSet.has(g.id)));
-
-  const knownOctets = useMemo(
-    () => new Set<number>(HOME_NODES.map((n) => n.octet).filter((o): o is number => o != null)),
-    [],
-  );
+  const pveExpanded = expanded.pve || (pathMode && pveGuests.some((g) => pathSet.has(g.id)));
+  const backupExpanded =
+    expanded.backup || (pathMode && backupGuests.some((g) => pathSet.has(g.id)));
+  const apExpanded = expanded.ap || (pathMode && Boolean(dynamicClient));
 
   const filteredClients = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -173,46 +195,16 @@ export function TopologyV5({
     });
   }, [snap.clients, showOffline, query]);
 
-  const unplacedClients = useMemo(
-    () =>
-      filteredClients.filter((c) => {
-        const oct = ipLastOctet(c.ip);
-        return oct == null || !knownOctets.has(oct);
-      }),
-    [filteredClients, knownOctets],
+  const visibleAx6000Clients = useMemo(
+    () => filteredClients.filter((c) => isAx6000AttachedClient(c.ip)),
+    [filteredClients],
   );
 
-  const logicalCounts = useMemo(() => {
-    let via71Count = 0;
-    let viaAx6Count = 0;
-    let bothCount = 0;
-    let unknownCount = 0;
-    for (const c of snap.clients) {
-      if (ipLastOctet(c.ip) === 1) continue;
-      if (c.gateway === "71") via71Count++;
-      else if (c.gateway === "ax6" || c.gateway === "dhcp") viaAx6Count++;
-      else if (c.gateway === "both") bothCount++;
-      else unknownCount++;
-    }
-    return { via71: via71Count, viaAx6: viaAx6Count, both: bothCount, unknown: unknownCount };
-  }, [snap.clients]);
+  const logicalCounts = useMemo(() => countLogicalGateways(snap.clients), [snap.clients]);
 
   const sourceOptions = useMemo(
-    () =>
-      sourceNodes.map((n) => {
-        const c = n.octet != null ? clientByOctet.get(n.octet) : undefined;
-        const label = `${displayNameOf(n)}${n.octet != null ? ` · .${n.octet}` : ""}`;
-        return {
-          value: n.id,
-          label,
-          icon: c ? (
-            <DeviceIcon kind={c.kind} mac={c.mac} ip={c.ip} name={label} size={18} />
-          ) : (
-            <HardwareGlyph kind={n.glyph} size="xs" />
-          ),
-        };
-      }),
-    [clientByOctet],
+    () => buildSourceOptions(sourceNodes, clientByOctet, allAx6000Clients, displayNameOf),
+    [clientByOctet, allAx6000Clients],
   );
 
   const targetOptions = useMemo(
@@ -231,26 +223,52 @@ export function TopologyV5({
             icon: <HardwareGlyph kind="smart-hub" size="xs" />,
           },
         ] as const
-      ).filter((opt) => opt.value !== source),
-    [source, clientByOctet],
+      ).filter((opt) => opt.value !== sourceKey),
+    [sourceKey, clientByOctet],
   );
 
-  const handleSourceChange = (next: NodeId) => {
-    setSource(next);
+  const handleSourceChange = (next: string) => {
+    setSourceKey(next);
     if (next === target) setTarget("wan");
+  };
+
+  const toggleGroup = (key: "pve" | "backup" | "ap") =>
+    setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
+
+  const handleClientPick = (client: ClientDevice) => {
+    if (pathMode && isAx6000AttachedClient(client.ip)) {
+      handleSourceChange(`client:${client.id}`);
+      return;
+    }
+    onSelectClient(client.id);
   };
 
   const renderCard = (id: NodeId) => {
     const node = byId(id);
     const client = findClient(id);
-    const { state, note } = resolveNodeStatus(id, client, snap, guestOnline);
-    const isHost = id === "pve" || id === "backup";
-    const hostGuests = id === "pve" ? pveGuests : id === "backup" ? backupGuests : [];
-    const hostOnlineCount = hostGuests.filter((g) =>
-      g.id === "ow"
-        ? snap.freshness === "live" || snap.freshness === "connecting"
-        : Boolean(g.octet != null && clientByOctet.get(g.octet)?.online),
-    ).length;
+    const { state, note } = resolveNodeStatus(id, client, snap, downstreamOnline);
+
+    let hostSummary: { label: string; expanded: boolean; onToggle: () => void } | undefined;
+    if (id === "pve" || id === "backup") {
+      const hostGuests = id === "pve" ? pveGuests : backupGuests;
+      const onlineCnt = hostGuests.filter((g) =>
+        g.id === "ow"
+          ? snap.freshness === "live" || snap.freshness === "connecting"
+          : Boolean(g.octet != null && clientByOctet.get(g.octet)?.online),
+      ).length;
+      hostSummary = {
+        label: `${onlineCnt}/${hostGuests.length} ${tr("虚拟机 / 容器")}`,
+        expanded: id === "pve" ? pveExpanded : backupExpanded,
+        onToggle: () => toggleGroup(id),
+      };
+    } else if (id === "ap") {
+      const onlineCnt = allAx6000Clients.filter((c) => c.online).length;
+      hostSummary = {
+        label: `${onlineCnt}/${allAx6000Clients.length} ${tr("无线终端")}`,
+        expanded: apExpanded,
+        onToggle: () => toggleGroup("ap"),
+      };
+    }
 
     return (
       <TopologyNodeCard
@@ -261,23 +279,13 @@ export function TopologyV5({
         note={note}
         client={client}
         isHot={pathSet.has(id)}
-        interactive={Boolean(client || (pathMode && node.canBeSource) || isHost)}
+        interactive={Boolean(client || (pathMode && node.canBeSource) || hostSummary)}
         onClick={() => {
           if (pathMode && node.canBeSource) handleSourceChange(id);
           else if (client) onSelectClient(client.id);
-          else if (id === "pve") setPveOpen((v) => !v);
-          else if (id === "backup") setBackupOpen((v) => !v);
+          else if (id === "pve" || id === "backup" || id === "ap") toggleGroup(id);
         }}
-        hostSummary={
-          isHost
-            ? {
-                onlineCount: hostOnlineCount,
-                totalCount: hostGuests.length,
-                expanded: id === "pve" ? pveExpanded : backupExpanded,
-                onToggle: () => (id === "pve" ? setPveOpen((v) => !v) : setBackupOpen((v) => !v)),
-              }
-            : undefined
-        }
+        hostSummary={hostSummary}
       />
     );
   };
@@ -298,6 +306,9 @@ export function TopologyV5({
   };
 
   const routeBasisNote = describeRouteBasis(gwUncertain, target, srcGw);
+  const dynamicClientName = dynamicClient
+    ? dynamicClient.alias || dynamicClient.name || dynamicClient.ip || dynamicClient.mac
+    : undefined;
 
   return (
     <div className="ht-wrap u5-pane-scroll">
@@ -335,7 +346,7 @@ export function TopologyV5({
 
           {pathMode && (
             <PathInspectorPanel
-              source={source}
+              sourceKey={sourceKey}
               target={target}
               sourceOptions={sourceOptions}
               targetOptions={targetOptions}
@@ -344,6 +355,7 @@ export function TopologyV5({
               routeBasisNote={routeBasisNote}
               gwUncertain={gwUncertain}
               activePath={activePath}
+              dynamicClientName={dynamicClientName}
               displayNameOf={displayNameOf}
             />
           )}
@@ -354,6 +366,10 @@ export function TopologyV5({
               busHot={busHot}
               pveExpanded={pveExpanded}
               backupExpanded={backupExpanded}
+              apExpanded={apExpanded}
+              apClients={visibleAx6000Clients}
+              selectedDynamicClientId={pathMode && dynamicClient ? dynamicClient.id : null}
+              onSelectApClient={handleClientPick}
               renderCard={renderCard}
               renderBranch={renderBranch}
             />
@@ -389,7 +405,7 @@ export function TopologyV5({
                       {grp.title} · {items.length}
                     </h3>
                   </div>
-                  <ClientGrid clients={items} onSelectClient={onSelectClient} />
+                  <ClientGrid clients={items} onSelectClient={(c) => onSelectClient(c.id)} />
                 </section>
               );
             })
@@ -397,13 +413,19 @@ export function TopologyV5({
             <section>
               <div className="ht-section-head">
                 <h3 className="ht-section-title">
-                  {tr("接入位置待确认")} · {unplacedClients.length}
+                  {tr("小米 AX6000 下属终端")} · {visibleAx6000Clients.length}
                 </h3>
                 <span className="text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-3)]">
-                  {tr("未登记物理接线的设备")}
+                  {pathMode
+                    ? tr("点击终端即可查看该设备通信路径")
+                    : tr("除 PVE 虚拟机及 AX3000 有线 Mac mini 外，其余及新发现终端默认归属 AX6000")}
                 </span>
               </div>
-              <ClientGrid clients={unplacedClients} onSelectClient={onSelectClient} />
+              <ClientGrid
+                clients={visibleAx6000Clients}
+                onSelectClient={handleClientPick}
+                selectedClientId={pathMode && dynamicClient ? dynamicClient.id : null}
+              />
             </section>
           )}
         </>
