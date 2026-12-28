@@ -82,7 +82,7 @@ export type DeviceKind =
 
 export type ConnectionType = "wired-2.5g" | "wired-1g" | "wifi-7" | "wifi-6" | "tailscale" | "iot";
 
-export type AccessBand = "wired" | "5g" | "2.4g" | "iot" | "vpn";
+export type AccessBand = "wired" | "wifi" | "5g" | "2.4g" | "iot" | "vpn";
 
 export type ProxyPolicy =
   | "rule"

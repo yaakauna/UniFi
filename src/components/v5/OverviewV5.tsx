@@ -132,7 +132,10 @@ export function OverviewV5(props: OverviewV5Props) {
   }, [dayBytes]);
 
   const onlineClients = useMemo(() => snap.clients.filter((c) => c.online), [snap.clients]);
-  const wifiClients = useMemo(() => onlineClients.filter((c) => c.band === "5g" || c.band === "2.4g" || c.band === "iot"), [onlineClients]);
+  const wifiClients = useMemo(
+    () => onlineClients.filter((c) => c.band === "wifi" || c.band === "5g" || c.band === "2.4g" || c.band === "iot"),
+    [onlineClients],
+  );
   const upPorts = useMemo(() => snap.ports.filter((p) => p.status !== "down").length, [snap.ports]);
   const runningDocker = useMemo(() => snap.docker.filter((d) => d.status === "running").length, [snap.docker]);
   const liveApps = useMemo(

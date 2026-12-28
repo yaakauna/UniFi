@@ -9,6 +9,7 @@ import type {
   NetworkSnapshot,
 } from "../../types/network.ts";
 import { resolveMacVendor } from "../../data/ouiDatabase.ts";
+import { resolveHomeAttachment } from "../../features/topology/homeGraph.ts";
 import {
   cleanStr,
   defaultPortMeta,
@@ -245,12 +246,15 @@ export function normalizeClients(
     const displayName =
       alias || (hostname && hostname !== ip ? hostname : inferred.smartName || ip || model || mac);
 
-    const band: AccessBand | undefined =
-      c.band === "wired" || c.band === "5g" || c.band === "2.4g" || c.band === "iot" || c.band === "vpn"
+    const rawBand: AccessBand | undefined =
+      c.band === "wired" || c.band === "wifi" || c.band === "5g" || c.band === "2.4g" || c.band === "iot" || c.band === "vpn"
         ? c.band
         : undefined;
     const uplinkNodeId = typeof c.uplinkNode === "string" && c.uplinkNode.trim() ? c.uplinkNode.trim() : undefined;
-    const linkSpeed = finiteNum(c.linkSpeedMbps);
+    const useHomeAttachment = rawApNodes.length === 0 && (!rawBand || rawBand === "wired");
+    const homeAttach = useHomeAttachment ? resolveHomeAttachment(ip) : undefined;
+    const band: AccessBand | undefined = homeAttach ? homeAttach.band : rawBand;
+    const linkSpeed = finiteNum(c.linkSpeedMbps) ?? homeAttach?.linkSpeedMbps;
     const connection: ConnectionType | undefined =
       band === "wired"
         ? linkSpeed !== undefined && linkSpeed >= 2000
@@ -260,7 +264,7 @@ export function normalizeClients(
           ? "iot"
           : band === "5g"
             ? "wifi-7"
-            : band === "2.4g"
+            : band === "2.4g" || band === "wifi"
               ? "wifi-6"
               : band === "vpn"
                 ? "tailscale"
@@ -284,12 +288,18 @@ export function normalizeClients(
                 : 72
         : undefined;
 
-    const resolvedUplinkLabel =
-      uplinkNodeId === "router"
+    const resolvedUplinkLabel = homeAttach
+      ? homeAttach.uplinkLabel
+      : uplinkNodeId === "router"
         ? tr("主路由有线")
         : uplinkNodeId
           ? apNameById.get(uplinkNodeId) ?? uplinkNodeId
           : undefined;
+    const resolvedSsid = homeAttach
+      ? homeAttach.ssid
+      : typeof c.ssid === "string" && c.ssid
+        ? c.ssid
+        : undefined;
     const rxMbps = finiteNum(c.rxMbps);
     const txMbps = finiteNum(c.txMbps);
     const uptimeSec = finiteNum(c.uptimeSec);
@@ -309,7 +319,7 @@ export function normalizeClients(
       localDns: hostname && hostname !== ip ? `${hostname.toLowerCase()}.lan` : "--",
       zone: band === "iot" || inferred.zone === "iot" ? "iot" : "internal",
       band,
-      ssid: typeof c.ssid === "string" && c.ssid ? c.ssid : undefined,
+      ssid: resolvedSsid,
       experiencePct,
       dnsLatencyMs: undefined,
       signalDbm,

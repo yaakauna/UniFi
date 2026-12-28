@@ -232,6 +232,45 @@ export function isAx6000AttachedClient(ip?: string): boolean {
   return oct == null || !fixedOctets.has(oct);
 }
 
+export interface HomeAttachment {
+  band: "wired" | "wifi";
+  uplinkLabel: string;
+  ssid?: string;
+  linkSpeedMbps?: number;
+}
+
+/**
+ * Single source of truth for how a LAN IP attaches physically in this homelab,
+ * independent of whether its IPv4 gateway is OpenWrt (.71) or Redmi AX6 (.1).
+ */
+export function resolveHomeAttachment(ip?: string): HomeAttachment {
+  const oct = ipLastOctet(ip);
+  if (oct != null) {
+    const fixed = HOME_NODES.find((n) => n.octet === oct);
+    if (fixed) {
+      if (fixed.id === "mac") {
+        return { band: "wired", uplinkLabel: "小米 AX3000 (有线)", linkSpeedMbps: 1000 };
+      }
+      if (fixed.id === "mesh") {
+        return { band: "wifi", uplinkLabel: "小米 AX6000", ssid: "Mesh 无线回程" };
+      }
+      if (fixed.parent === "pve") {
+        return { band: "wired", uplinkLabel: "Proxmox 1 (vmbr0)" };
+      }
+      if (fixed.parent === "backup") {
+        return { band: "wired", uplinkLabel: "Proxmox 2 (vmbr0)" };
+      }
+      if (fixed.parent === "sw") {
+        return { band: "wired", uplinkLabel: "2.5G 交换机" };
+      }
+      if (fixed.id === "ax") {
+        return { band: "wired", uplinkLabel: "光猫 (WAN)" };
+      }
+    }
+  }
+  return { band: "wifi", uplinkLabel: "小米 AX6000", ssid: "Wi-Fi" };
+}
+
 export type RouteTarget = "wan" | "plex" | "ts";
 
 /** Extract the /24 IPv4 prefix (e.g. "10.0.0.") from a live gateway or client IP. */

@@ -103,6 +103,7 @@ function buildDesktopSubtitle(c: ClientDevice, displayName: string): string {
 
 function formatMobileBand(c: ClientDevice): string {
   if (c.band === "wired") return tr("有线");
+  if (c.band === "wifi") return "Wi-Fi";
   if (c.band === "5g") return "5G";
   if (c.band === "2.4g") return "2.4G";
   if (c.band === "iot") return "IoT";

@@ -483,7 +483,7 @@ export function OverviewClientsSection({
                     tr("有线直连")
                   ) : (
                     <>
-                      <span>{c.band === "5g" ? "5 GHz" : "2.4 GHz"}</span>
+                      <span>{c.band === "5g" ? "5 GHz" : c.band === "wifi" ? "Wi-Fi" : "2.4 GHz"}</span>
                       {typeof c.signalDbm === "number" && c.signalDbm < 0 && (
                         <span className={`ml-1.5 font-medium ${wifiSignalTextClass(c.signalDbm)}`}>
                           {c.signalDbm} dBm
@@ -552,7 +552,7 @@ export function MobileActiveClientsSection({
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[length:var(--u5-fs-md)] font-medium text-[var(--u5-ink)]">{c.alias || c.name}</div>
                 <div className="u5-mono truncate text-[length:var(--u5-fs-sm)] text-[var(--u5-ink-3)]">
-                  {c.band === "wired" ? tr("有线") : c.band === "5g" ? "5 GHz" : "2.4 GHz"}
+                  {c.band === "wired" ? tr("有线") : c.band === "5g" ? "5 GHz" : c.band === "wifi" ? "Wi-Fi" : "2.4 GHz"}
                   {c.ip ? `  ${c.ip}` : ""}
                 </div>
               </div>

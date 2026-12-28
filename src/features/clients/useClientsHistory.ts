@@ -38,6 +38,7 @@ export function formatBandLabel(client: ClientDevice): string {
     }
     return tr("有线直连");
   }
+  if (client.band === "wifi") return "Wi-Fi";
   return client.band ? client.band.toUpperCase() : tr("未知");
 }
 

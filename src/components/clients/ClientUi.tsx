@@ -17,7 +17,8 @@ import { fmtBytes } from "../../lib/format";
 export { fmtBytes };
 
 export const BAND_LABELS: Record<AccessBand, string> = {
-  wired: tr("有线"), "5g": "5G", "2.4g": "2.4G", iot: "IoT", vpn: "VPN",
+  wired: tr("有线"),
+  wifi: "Wi-Fi", "5g": "5G", "2.4g": "2.4G", iot: "IoT", vpn: "VPN",
 };
 export const AP_LABELS: Record<string, string> = {
   router: tr("主路由"),

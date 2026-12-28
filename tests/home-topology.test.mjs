@@ -111,3 +111,29 @@ test("Client proxy policy reflects gateway instead of forcing rule for AX6 direc
   assert.equal(history.formatPolicyLabel("rule"), "智能分流");
   assert.equal(history.formatPolicyLabel("unknown"), "—");
 });
+
+test("Wi-Fi devices routed through .71 still normalize as Wi-Fi under Xiaomi AX6000", () => {
+  const base = baseSnap.createLiveBaseSnapshot();
+  const clients = norm.normalizeClients(base, {
+    timestamp: 1000,
+    mihomo: { mode: "rule" },
+    clients: [
+      { mac: "02:00:00:00:00:11", ip: "10.0.0.43", gateway: "71", band: "wired", uplinkNode: "router", online: true },
+      { mac: "02:00:00:00:00:12", ip: "10.0.0.211", gateway: "71", band: "wired", uplinkNode: "router", online: true },
+      { mac: "02:00:00:00:00:13", ip: "10.0.0.39", gateway: "71", band: "wired", uplinkNode: "router", online: true },
+      { mac: "02:00:00:00:00:14", ip: "10.0.0.254", gateway: "71", band: "wired", uplinkNode: "router", online: true },
+      { mac: "02:00:00:00:00:15", ip: "10.0.0.239", gateway: "ax6", band: "wired", uplinkNode: "router", online: true },
+    ],
+  });
+  const byIp = Object.fromEntries(clients.map((c) => [c.ip, c]));
+  assert.equal(byIp["10.0.0.43"].band, "wifi");
+  assert.equal(byIp["10.0.0.43"].uplinkLabel, "小米 AX6000");
+  assert.equal(byIp["10.0.0.211"].band, "wifi");
+  assert.equal(byIp["10.0.0.211"].uplinkLabel, "小米 AX6000");
+  assert.equal(byIp["10.0.0.39"].band, "wired");
+  assert.equal(byIp["10.0.0.39"].uplinkLabel, "小米 AX3000 (有线)");
+  assert.equal(byIp["10.0.0.254"].band, "wired");
+  assert.equal(byIp["10.0.0.254"].uplinkLabel, "Proxmox 1 (vmbr0)");
+  assert.equal(byIp["10.0.0.239"].band, "wifi");
+  assert.equal(history.formatBandLabel(byIp["10.0.0.43"]), "Wi-Fi");
+});
