@@ -478,6 +478,7 @@ export function mergeLiveTelemetry(
     base.tailscale,
     {
       online: Boolean(tailscaleRaw?.online),
+      exitNode: Boolean(tailscaleRaw?.exitNode),
       version: cleanTailscaleVersion,
       subnet: typeof tailscaleRaw?.subnet === "string" ? tailscaleRaw.subnet : "",
       peersOnline: finiteNum(tailscaleRaw?.peersOnline),

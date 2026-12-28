@@ -43,10 +43,10 @@ export function ProbeVendorLogo({ id, size = 16 }: { id: string; size?: number }
 }
 
 const DEFAULT_VENDOR_PROBES = [
-  { id: "cn", label: tr("阿里云"), host: "223.5.5.5" },
-  { id: "apple", label: "Apple", host: "17.253.144.10" },
-  { id: "cloudflare", label: "Cloudflare", host: "1.1.1.1" },
-  { id: "google", label: "Google", host: "8.8.8.8" },
+  { id: "cn", label: tr("阿里云"), host: "www.aliyun.com" },
+  { id: "apple", label: "Apple", host: "www.apple.com" },
+  { id: "cloudflare", label: "Cloudflare", host: "www.cloudflare.com" },
+  { id: "google", label: "Google", host: "www.google.com" },
   { id: "github", label: "GitHub", host: "github.com" },
 ];
 

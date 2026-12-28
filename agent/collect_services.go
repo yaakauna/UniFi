@@ -16,6 +16,17 @@ import (
 
 func readTailscaleLive() TailscaleTelemetry {
 	out := TailscaleTelemetry{}
+	if path := os.Getenv("UNIFI_TS"); path != "" {
+		info, err := os.Stat(path)
+		if err != nil || time.Since(info.ModTime()) > 45*time.Second || info.Size() > 16384 {
+			return out
+		}
+		raw, err := os.ReadFile(path)
+		if err != nil || json.Unmarshal(raw, &out) != nil {
+			return TailscaleTelemetry{}
+		}
+		return out
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	raw, err := sysx.Command(ctx, "tailscale", "status", "--json").Output()

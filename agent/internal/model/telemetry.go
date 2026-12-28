@@ -265,6 +265,9 @@ type MihomoTelemetry struct {
 }
 
 type TailscaleTelemetry struct {
+	Subnet      string `json:"subnet,omitempty"`
+	ExitNode    bool   `json:"exitNode"`
+	PeersOnline int    `json:"peersOnline"`
 	Online      bool   `json:"online"`
 	IP          string `json:"ip"`
 	Version     string `json:"version"`

@@ -287,7 +287,7 @@ export function OverviewWanSection({
           onChange={onSidebarTabChange}
           options={[
             { id: "wan1", label: "AX6 WAN" },
-            { id: "tailscale", label: "Tailscale" },
+            { id: "tailscale", label: "Tailscale · .154" },
           ]}
         />
 
@@ -331,13 +331,13 @@ export function OverviewWanSection({
             <div className="flex items-center justify-between gap-3 py-[3px]">
               <span className="shrink-0 whitespace-nowrap text-[var(--u5-ink-2)]">{tr("运行状态")}</span>
               <span className="whitespace-nowrap font-medium text-[var(--u5-ok)]">
-                {snap.tailscale.online ? tr("子网网关在线") : tr("未启动")}
+                {snap.tailscale.online ? (snap.tailscale.exitNode ? "子网路由 · 出口节点" : "在线") : "离线或采样不可用"}
               </span>
             </div>
             <div className="flex items-center justify-between gap-3 py-[3px]">
               <span className="shrink-0 whitespace-nowrap text-[var(--u5-ink-2)]">{tr("宣告子网")}</span>
               <span className="u5-mono truncate text-right font-medium text-[var(--u5-ink)]">
-                {snap.tailscale.subnet || "—"}
+                <span title={snap.tailscale.subnet}>{snap.tailscale.subnet ? snap.tailscale.subnet.split(", ").length + " 条路由" : "—"}</span>
               </span>
             </div>
             <div className="flex items-center justify-between gap-3 py-[3px]">
@@ -406,6 +406,7 @@ export function OverviewWanSection({
           <IspHealthBar timeline={snap.ispTimeline} />
         </div>
 
+        <div className="text-xs text-[var(--u5-ink-2)]">HTTPS 延迟 · Mihomo / Proxies</div>
         <VendorLatencyGrid
           pings={pings}
           fallbackDirectMs={snap.router.wan1LatencyMs}
@@ -439,14 +440,14 @@ export function OverviewWanSection({
         <div className="flex items-center justify-between">
           <span className="text-[length:var(--u5-fs-sm)] font-semibold text-[var(--u5-ink)]">{tr("服务与存储")}</span>
           <span className="text-[length:var(--u5-fs-xs)] font-medium text-[var(--u5-ok)]">
-            {snap.tailscale.online ? tr("已接管") : tr("待机")}
+            {snap.tailscale.online ? tr("在线") : tr("待机")}
           </span>
         </div>
         <div className="flex flex-col text-[length:var(--u5-fs-sm)]">
           <div className="flex items-center justify-between gap-3 py-[2px]">
-            <span className="shrink-0 whitespace-nowrap text-[var(--u5-ink-2)]">Tailscale</span>
+            <span className="shrink-0 whitespace-nowrap text-[var(--u5-ink-2)]">Tailscale · .154</span>
             <span className="u5-mono truncate text-right font-medium text-[var(--u5-ink)]">
-              {snap.tailscale.online ? snap.tailscale.subnet || tr("在线") : tr("未连接")}
+              {snap.tailscale.online ? (snap.tailscale.exitNode ? "出口节点在线" : "在线") : tr("未连接")}
             </span>
           </div>
           <div className="flex items-center justify-between gap-3 py-[2px]">

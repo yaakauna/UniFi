@@ -542,6 +542,7 @@ export interface NetworkSnapshot {
     online: boolean;
     version: string;
     subnet: string;
+    exitNode?: boolean;
     peersOnline?: number;
     directPeers?: number;
     relayPeers?: number;

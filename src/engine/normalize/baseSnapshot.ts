@@ -332,6 +332,7 @@ export interface LiveTelemetryPayload {
     ip?: string;
     subnet?: string;
     version?: string;
+    exitNode?: boolean;
     peersOnline?: number;
     directPeers?: number;
     relayPeers?: number;

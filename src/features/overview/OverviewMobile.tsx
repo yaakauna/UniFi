@@ -210,6 +210,7 @@ export function OverviewMobile({
 
         <IspHealthBar timeline={snap.ispTimeline} emptyTone="ok" />
 
+        <div className="text-xs text-[var(--u5-ink-2)]">HTTPS 延迟 · Mihomo / Proxies</div>
         <VendorLatencyGrid
           pings={pings}
           fallbackDirectMs={snap.router.wan1LatencyMs}
@@ -277,9 +278,9 @@ export function OverviewMobile({
           </span>
         </button>
         <div className="flex min-h-[48px] items-center justify-between px-4 py-2.5">
-          <span className="text-[var(--u5-ink)]">Tailscale</span>
+          <span className="text-[var(--u5-ink)]">Tailscale · .154</span>
           <span className={`u5-mono text-[length:var(--u5-fs-base)] ${snap.tailscale.online ? "text-[var(--u5-ok)]" : "text-[var(--u5-ink-3)]"}`}>
-            {snap.tailscale.online ? snap.tailscale.subnet || tr("在线") : tr("离线")}
+            {snap.tailscale.online ? (snap.tailscale.exitNode ? "出口节点在线" : "在线") : tr("离线")}
           </span>
         </div>
         <button type="button" onClick={onOpenHardware} className="flex min-h-[48px] w-full items-center justify-between px-4 py-2.5 text-left active:bg-[var(--u5-hover)]">

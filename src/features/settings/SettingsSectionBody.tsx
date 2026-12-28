@@ -370,7 +370,7 @@ export function SettingsSectionBody({
     return (
       <section className="u5-m-card flex flex-col gap-4 p-4 lg:!rounded-none lg:!border-0 lg:!bg-transparent lg:p-0 lg:!shadow-none">
         <div className="flex items-center justify-between">
-          <span className="u5-sec-title">{tr("Tailscale 子网路由")}</span>
+          <span className="u5-sec-title">{tr("Tailscale · .154 子网路由")}</span>
           <span
             className={`u5-badge ${
               snap.tailscale.online
@@ -384,7 +384,7 @@ export function SettingsSectionBody({
         <div className="grid grid-cols-1 gap-x-8 gap-y-3 py-1 text-[length:var(--u5-fs-sm)] sm:grid-cols-2">
           <div className="flex items-center justify-between gap-3">
             <span className="shrink-0 whitespace-nowrap text-[var(--u5-ink-3)]">{tr("子网路由宣告")}</span>
-            <span className="u5-mono truncate text-right font-medium text-[var(--u5-ink)]">{snap.tailscale.subnet || "—"}</span>
+            <span className="u5-mono break-all text-right font-medium text-[var(--u5-ink)]">{snap.tailscale.subnet || "—"}</span>
           </div>
           <div className="flex items-center justify-between gap-3">
             <span className="shrink-0 whitespace-nowrap text-[var(--u5-ink-3)]">{tr("Tailscale 版本")}</span>

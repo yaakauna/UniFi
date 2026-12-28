@@ -4,6 +4,7 @@ import (
 	"context"
 	"maps"
 	"net/netip"
+	"os"
 	"slices"
 	"strings"
 	"sync"
@@ -147,6 +148,15 @@ func NewHealthHistory(dataDir string, router bool) *HealthHistory {
 }
 func NewHealthPinger(ping func(context.Context, string) (float64, string)) *HealthPinger {
 	in := gw.NewHealthPinger(activeSite(), ping)
+	if os.Getenv("UNIFI_PROBE_GROUP") != "" {
+		in.Targets = []gw.PingTarget{
+			{ID: "cn", Label: "阿里云", Host: "www.aliyun.com"},
+			{ID: "apple", Label: "Apple", Host: "www.apple.com"},
+			{ID: "cloudflare", Label: "Cloudflare", Host: "www.cloudflare.com"},
+			{ID: "google", Label: "Google", Host: "www.google.com"},
+			{ID: "github", Label: "GitHub", Host: "github.com"},
+		}
+	}
 	p := &HealthPinger{in, &in.Mu, in.Targets, in.Started, false, nil}
 	in.Attach(func() { p.running, p.started = in.Running, in.Started }, func() { in.Started, in.Observe = p.started, p.observe })
 	return p
@@ -247,6 +257,19 @@ func (g gatewayBridge) healthSampler(h *HealthHistory) {
 	})
 }
 func (g gatewayBridge) probeHealthTarget(c context.Context, h string) (float64, string) {
+	if group := os.Getenv("UNIFI_PROBE_GROUP"); group != "" {
+		path := "/robots.txt"
+		switch h {
+		case "www.google.com":
+			path = "/generate_204"
+		case "www.cloudflare.com":
+			path = "/cdn-cgi/trace"
+		case "www.aliyun.com", "www.apple.com", "github.com":
+		default:
+			return 0, gw.PingUnavailable
+		}
+		return gw.MihomoDelayProbe(c, "https://"+h+path, []string{group}, true, opsBridge(g).mihomoReqCtx)
+	}
 	return gw.ProbeHealthTarget(c, h, g.a.siteConfig().LatencyProxyGroups(), g.a != nil && strings.TrimSpace(g.a.life.cfg.MihomoURL) != "" && g.a.life.httpClient != nil, opsBridge(g).mihomoReqCtx)
 }
 func (g gatewayBridge) watchWANAddresses()          { g.a.gwEnv().WatchWAN(g.a.life.ctx) }
