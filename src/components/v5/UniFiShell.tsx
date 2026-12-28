@@ -22,7 +22,7 @@ import type { NetworkSnapshot, SnapshotFreshness } from "../../types/network";
 import { useCompactLayout } from "../../hooks/useCompactLayout";
 import { useShellTelemetry } from "../../store/telemetryStore";
 import { GlobalSearch, type SearchTarget } from "../GlobalSearch";
-import { HomeLabBrandH } from "./UniFiPrimitives";
+import { UniFiBrandH } from "./UniFiPrimitives";
 
 export type V5Module =
   | "overview"
@@ -219,7 +219,7 @@ export function UniFiShell({
             title={tr("点击刷新页面")}
             aria-label={tr("刷新页面")}
           >
-            <HomeLabBrandH size={23} />
+            <UniFiBrandH size={23} />
           </button>
 
           <nav className="flex items-center gap-5 pl-4" aria-label={tr("模块页面")}>
@@ -238,7 +238,7 @@ export function UniFiShell({
         </div>
 
         <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 text-[length:var(--u5-fs-base)] font-medium tracking-tight text-[var(--u5-ink-3)]">
-          HomeLab
+          UniFi
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 pr-3">

@@ -11,9 +11,9 @@ import type { MihomoMode } from "../../../types/network";
 import { CenteredModal, ModalHeader } from "./ModalPrimitives";
 
 /** Official Ubiquiti-Inspired Narrow Grayscale "H" Brand Mark */
-export function HomeLabBrandH({ size = 24 }: { size?: number }) {
+export function UniFiBrandH({ size = 24 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className="text-[var(--u5-ink-2)]" aria-label="HomeLab">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className="text-[var(--u5-ink-2)]" aria-label="UniFi">
       <path d="M5.2 4.6C5.2 3.94 5.74 3.4 6.4 3.4H7.9C8.56 3.4 9.1 3.94 9.1 4.6V10.4H14.5V9.8H18.2V19.4C18.2 20.06 17.66 20.6 17.0 20.6H15.5C14.84 20.6 14.3 20.06 14.3 19.4V13.6H9.1V19.4C9.1 20.06 8.56 20.6 7.9 20.6H6.4C5.74 20.6 5.2 20.06 5.2 19.4V4.6Z" fill="currentColor" />
       <rect x="14.4" y="7.1" width="2.1" height="2.1" rx="0.45" fill="currentColor" fillOpacity="0.82" />
       <rect x="17.0" y="6.8" width="1.8" height="1.8" rx="0.4" fill="currentColor" fillOpacity="0.68" />

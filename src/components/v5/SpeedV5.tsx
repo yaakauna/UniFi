@@ -148,7 +148,7 @@ export function SpeedV5({ snap, mode, modePicker, onRunningChange }: SpeedV5Prop
         }
       : mode === "lan"
         ? {
-            title: "HomeLab",
+            title: "UniFi",
             subtitle: has25g ? "2.5 GbE" : "GbE",
           }
         : {

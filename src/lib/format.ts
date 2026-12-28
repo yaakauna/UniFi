@@ -1,6 +1,6 @@
 import { tr } from "../i18n/index.ts";
 /**
- * Canonical formatting helpers for HomeLab Console.
+ * Canonical formatting helpers for UniFi Console.
  * Unmeasured / missing / non-finite / negative values ALWAYS render as "—", never fabricated "0".
  */
 

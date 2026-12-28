@@ -52,13 +52,13 @@ const BRAND_RULES: Array<{ id: string; name: string; re: RegExp }> = [
   { id: "linear", name: "Linear", re: /(^|\.)linear\.app$/i },
   { id: "steam", name: "Steam", re: /(^|\.)(steampowered|steamcommunity|steamstatic)\.(com|net)$/i },
   { id: "tailscale", name: "Tailscale", re: /(^|\.)tailscale\.(com|io)$/i },
-  { id: "homelab", name: "HomeLab", re: /(^|\.)(lan|local)$/i },
+  { id: "homelab", name: "UniFi", re: /(^|\.)(lan|local)$/i },
 ];
 
 export function resolveDomainBrand(rawHost: string): DomainBrandInfo | null {
   const host = (rawHost || "").trim().toLowerCase().replace(/:\d+$/, "");
   if (!host) return null;
-  if (isPrivateDomain(host)) return { id: "homelab", name: "HomeLab" };
+  if (isPrivateDomain(host)) return { id: "homelab", name: "UniFi" };
   if (isTelegramIp(host)) return { id: "telegram", name: "Telegram" };
   if (isCloudflareIp(host)) return { id: "cloudflare", name: "Cloudflare" };
   for (const r of BRAND_RULES) {

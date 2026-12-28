@@ -310,7 +310,7 @@ function drawN150GatewayGlyph(ctx: CanvasRenderingContext2D, cx: number, cy: num
   ctx.restore();
 }
 
-/** RJ45 socket: HomeLab itself is always on a cable. */
+/** RJ45 socket: UniFi itself is always on a cable. */
 function drawEthernetGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string) {
   if (typeof Path2D === "undefined") return;
   ctx.save();

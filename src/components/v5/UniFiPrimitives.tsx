@@ -26,7 +26,7 @@ export {
 } from "./primitives/ModalPrimitives";
 
 export {
-  HomeLabBrandH,
+  UniFiBrandH,
   PortSocketSvg,
   DriveActivityLeds,
   SafeModePicker,

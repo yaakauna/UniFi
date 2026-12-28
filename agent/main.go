@@ -208,9 +208,20 @@ func main() {
 	}
 
 	log.Printf("homelab-agent v%s listening on %s (static=%s, mihomo=%s)", AgentVersion, cfg.ListenAddr, cfg.StaticDir, cfg.MihomoURL)
+	var handler http.Handler = agent.routes()
+	if os.Getenv("UNIFI_READ_ONLY") == "1" {
+		next := handler
+		handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if !(r.Method == http.MethodPost && (r.URL.Path == "/api/v1/auth/login" || r.URL.Path == "/api/v1/auth/logout")) && r.Method != http.MethodGet && r.Method != http.MethodHead {
+				http.Error(w, "UniFi read-only preview", http.StatusForbidden)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 	srv := &http.Server{
 		Addr:              cfg.ListenAddr,
-		Handler:           agent.routes(),
+		Handler:           handler,
 		BaseContext:       func(net.Listener) context.Context { return agent.life.ctx },
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       60 * time.Second,

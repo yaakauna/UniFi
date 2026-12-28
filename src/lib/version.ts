@@ -1,3 +1,3 @@
 import { version } from "../../package.json";
 
-export const PRODUCT = `HomeLab OS ${version}`;
+export const PRODUCT = `UniFi ${version}`;

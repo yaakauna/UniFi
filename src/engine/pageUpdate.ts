@@ -46,13 +46,13 @@ export function reloadIfIdle() {
 }
 
 // Check the actual entry files, including CSS-only releases of the same version.
-// Only accept the production HomeLab shell, never a redirect or a login/error page.
+// Only accept the production UniFi shell, never a redirect or a login/error page.
 export function shellKey(root: ParentNode) {
   const script = root.querySelector('script[type="module"][src]')?.getAttribute("src");
   const style = root.querySelector('link[rel="stylesheet"][href^="/assets/index-"]')?.getAttribute("href");
   if (!script || !/^\/assets\/index-[\w-]+\.js$/.test(script) ||
       !style || !/^\/assets\/index-[\w-]+\.css$/.test(style) ||
-      !root.querySelector("#root") || root.querySelector("title")?.textContent !== "HomeLab") return null;
+      !root.querySelector("#root") || root.querySelector("title")?.textContent !== "UniFi") return null;
   return script + "|" + style;
 }
 

@@ -1,5 +1,5 @@
 /**
- * Canonical URL router for HomeLab Console.
+ * Canonical URL router for UniFi Console.
  * Every module and sub-tab is reflected in the URL pathname + search params and pushed
  * to browser history so Back/Forward and direct links work consistently across all pages.
  */

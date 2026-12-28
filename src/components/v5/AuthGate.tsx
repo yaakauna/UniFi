@@ -1,6 +1,6 @@
 import { tr } from "../../i18n/index.ts";
 import React, { useEffect, useRef, useState } from "react";
-import { HomeLabBrandH } from "./UniFiPrimitives";
+import { UniFiBrandH } from "./UniFiPrimitives";
 import { expectObject, httpRaw } from "../../lib/http";
 
 interface AuthGateProps {
@@ -73,7 +73,7 @@ export function AuthGate({ onUnlocked }: AuthGateProps) {
       `}</style>
       <div className="-mt-10 flex w-full max-w-[272px] flex-col items-center">
         <div className="mb-8 opacity-95">
-          <HomeLabBrandH size={48} />
+          <UniFiBrandH size={48} />
         </div>
         <form
           onSubmit={handleSubmit}

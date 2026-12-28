@@ -30,7 +30,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   }
 
   componentDidCatch(error: unknown) {
-    console.error("[HomeLab ErrorBoundary]", error);
+    console.error("[UniFi ErrorBoundary]", error);
   }
 
   handleReload = () => {

@@ -1,6 +1,6 @@
 import { currentLang, localizePayload, tr, trServer } from "../i18n/index.ts";
 /**
- * Single HTTP client boundary for HomeLab Console.
+ * Single HTTP client boundary for UniFi Console.
  * Enforces timeouts, AbortSignal propagation, global 401 session lock broadcast,
  * consistent error parsing, and optional runtime response validation.
  */

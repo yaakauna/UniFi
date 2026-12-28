@@ -37,7 +37,7 @@ export const EN: Record<string, string> = {
   "正在读取实时遥测…": "Loading live telemetry…",
   "加载中…": "Loading…",
   // SpeedHostApp.tsx
-  "HomeLab 测速": "HomeLab Speed Test",
+  "UniFi 测速": "UniFi Speed Test",
   "切换明暗主题": "Toggle light/dark theme",
   "加载测速模块…": "Loading speed test…",
   // components/AutopilotCard.tsx
@@ -683,7 +683,7 @@ export const EN: Record<string, string> = {
   "读请求": "Read requests",
   "写请求": "Write requests",
   "占用进程": "Processes",
-  "HomeLab 任务": "HomeLab task",
+  "UniFi 任务": "UniFi task",
   "对象": "Target",
   "原选择": "Previous choice",
   "新选择": "New choice",

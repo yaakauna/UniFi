@@ -137,7 +137,7 @@ function formatEngine(source?: string): string {
   if (s.includes("vultr")) return "Vultr";
   if (s.includes("speedtest")) return "Speedtest";
   if (s.includes("lan")) return tr("LAN 直连");
-  return s ? cleanMiddleDots(source!) : "HomeLab";
+  return s ? cleanMiddleDots(source!) : "UniFi";
 }
 
 function direction(mbps: number | null | undefined, samples?: SpeedSample[]): ShareDirection {
@@ -169,7 +169,7 @@ export function buildSpeedShareMeta(
     carrierId: detectCarrierId(ctx?.ispName || item.target),
     providerName: null,
     regionCode: null,
-    title: "HomeLab",
+    title: "UniFi",
     timestamp: (item.timestamp || "").replace(/:\d{2}$/, ""),
     up: direction(item.upMbps, item.upSamples),
     down: direction(item.downMbps, item.downSamples),
@@ -189,7 +189,7 @@ export function buildSpeedShareMeta(
       kind: "proxy",
       providerName,
       regionCode: region.code,
-      routeLine: `${ispCn} → HomeLab → ${region.name}`,
+      routeLine: `${ispCn} → UniFi → ${region.name}`,
       rows: [
         { label: tr("测速模式"), value: tr("代理测速") },
         ...measuredRows(item),
@@ -204,7 +204,7 @@ export function buildSpeedShareMeta(
     return {
       ...base,
       kind: "lan",
-      routeLine: `${device} → HomeLab`,
+      routeLine: `${device} → UniFi`,
       rows: [
         { label: tr("测速模式"), value: tr("内网测速") },
         ...measuredRows(item),
@@ -217,7 +217,7 @@ export function buildSpeedShareMeta(
   return {
     ...base,
     kind: "wan",
-    routeLine: `${ispCn} → HomeLab`,
+    routeLine: `${ispCn} → UniFi`,
     rows: [
       { label: tr("测速模式"), value: tr("外网测速") },
       ...measuredRows(item),

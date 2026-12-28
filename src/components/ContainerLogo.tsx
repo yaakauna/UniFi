@@ -197,14 +197,14 @@ export function ContainerLogo({
     );
   }
 
-  // HomeLab Agent / Go BFF — sleek UniFi Blue telemetry cube
+  // UniFi Agent / Go BFF — sleek UniFi Blue telemetry cube
   if (key.includes("homelab") || key.includes("hl-home") || key.includes("agent")) {
     return (
       <div
         style={{ width: size, height: size }}
         className="flex shrink-0 items-center justify-center rounded-[var(--u5-r-ctrl)] bg-[var(--u5-blue)]"
       >
-        <svg width={size * 0.58} height={size * 0.58} viewBox="0 0 32 32" fill="none" aria-label="HomeLab Agent">
+        <svg width={size * 0.58} height={size * 0.58} viewBox="0 0 32 32" fill="none" aria-label="UniFi Agent">
           <path d="M16 5L26 10.8V21.2L16 27L6 21.2V10.8L16 5Z" stroke="#FFFFFF" strokeWidth="2.2" strokeLinejoin="round" />
           <path d="M16 16L26 10.8M16 16L6 10.8M16 16V27" stroke="#FFFFFF" strokeWidth="1.9" strokeLinecap="round" opacity="0.88" />
           <circle cx="16" cy="16" r="2.6" fill="#FFFFFF" />

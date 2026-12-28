@@ -20,7 +20,7 @@ const WINDOWS = [
 
 const FIELD_LABELS: Record<string, string> = {
   client: tr("操作来源"), container: tr("容器"), action: tr("动作"), status: tr("结果"), path: tr("接口"), config: tr("配置"), id: tr("编号"),
-  reads: tr("读请求"), writes: tr("写请求"), holders: tr("占用进程"), homelab: tr("HomeLab 任务"), target: tr("对象"), from: tr("原选择"), to: tr("新选择"),
+  reads: tr("读请求"), writes: tr("写请求"), holders: tr("占用进程"), homelab: tr("UniFi 任务"), target: tr("对象"), from: tr("原选择"), to: tr("新选择"),
   reason: tr("原因"), kind: tr("类型"), template: tr("模板"), ip: tr("地址"), root: tr("磁盘"), dir: tr("目录"),
 };
 

@@ -52,7 +52,7 @@ export function WakeList({ report }: { report: WakeReport }) {
             </div>
             <div className="meta [overflow-wrap:anywhere]">
               {ev.internal
-                ? `HomeLab ${ev.internal}`
+                ? `UniFi ${ev.internal}`
                 : ev.holders.length > 0
                   ? tr("占用进程 {0}", ev.holders.join(" / "))
                   : tr("未发现占用进程")}

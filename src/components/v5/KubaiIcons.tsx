@@ -1,5 +1,5 @@
 /**
- * HomeLab OS Unified Kubai Icon System (Tree-Shakable, Hierarchical)
+ * UniFi Unified Kubai Icon System (Tree-Shakable, Hierarchical)
  *
  * Visual Hierarchy Rules:
  *   - Primary CTA buttons & active navigation tabs: variant="fill" (solid filled glyph)

@@ -121,7 +121,7 @@ export function OverviewMobile({
             className="u5-glass-pill !px-3.5 !gap-2 active:scale-[0.97]"
           >
             <span className={`h-2.5 w-2.5 rounded-full ${dotClass}`} />
-            <span className="text-[length:var(--u5-fs-md)] font-semibold tracking-[-0.01em] text-[var(--u5-ink)]">HomeLab</span>
+            <span className="text-[length:var(--u5-fs-md)] font-semibold tracking-[-0.01em] text-[var(--u5-ink)]">UniFi</span>
           </button>
           <FreshnessBadge freshness={snap.freshness} />
         </div>

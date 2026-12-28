@@ -50,7 +50,7 @@ export function SpeedHostApp() {
   return (
     <div className="min-h-dvh bg-[var(--u5-canvas)] text-[var(--u5-ink)] md:flex md:h-dvh md:flex-col md:overflow-hidden">
       <header className="u5-topbar px-4">
-        {compact ? modePicker : <span className="text-[length:var(--u5-fs-md)] font-semibold tracking-tight text-[var(--u5-ink)]">{tr("HomeLab 测速")}</span>}
+        {compact ? modePicker : <span className="text-[length:var(--u5-fs-md)] font-semibold tracking-tight text-[var(--u5-ink)]">{tr("UniFi 测速")}</span>}
         <button
           type="button"
           onClick={toggleTheme}
