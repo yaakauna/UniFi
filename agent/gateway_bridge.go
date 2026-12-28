@@ -154,7 +154,6 @@ func NewHealthPinger(ping func(context.Context, string) (float64, string)) *Heal
 			{ID: "apple", Label: "Apple · 直连", Host: "www.apple.com"},
 			{ID: "google", Label: "Google · Proxies", Host: "www.google.com"},
 			{ID: "ai", Label: "AI · 圣何塞", Host: "ai.probe"},
-			{ID: "claude", Label: "Claude · 阿什本", Host: "claude.probe"},
 		}
 	}
 	p := &HealthPinger{in, &in.Mu, in.Targets, in.Started, false, nil}
@@ -267,8 +266,6 @@ func (g gatewayBridge) probeHealthTarget(c context.Context, h string) (float64, 
 			return gw.MihomoDelayProbe(c, "https://www.google.com/generate_204", []string{group}, true, opsBridge(g).mihomoReqCtx)
 		case "ai.probe":
 			return gw.MihomoDelayProbe(c, "https://www.gstatic.com/generate_204", []string{"AI", group}, true, opsBridge(g).mihomoReqCtx)
-		case "claude.probe":
-			return gw.MihomoDelayProbe(c, "https://www.gstatic.com/generate_204", []string{"Claude", group}, true, opsBridge(g).mihomoReqCtx)
 		default:
 			return 0, gw.PingUnavailable
 		}

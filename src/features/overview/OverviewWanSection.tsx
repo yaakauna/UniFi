@@ -422,7 +422,7 @@ export function OverviewWanSection({
           <IspHealthBar timeline={snap.ispTimeline} />
         </div>
 
-        <div className="text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-2)]">HTTPS 延迟 · 直连 / Proxies / AI / Claude</div>
+        <div className="text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-2)]">HTTPS 延迟 · 直连 / Proxies / AI</div>
         <VendorLatencyGrid
           pings={pings}
           fallbackDirectMs={snap.router.wan1LatencyMs}

@@ -59,7 +59,6 @@ const DEFAULT_VENDOR_PROBES = [
   { id: "apple", label: tr("Apple · 直连"), host: "www.apple.com" },
   { id: "google", label: "Google · Proxies", host: "www.google.com" },
   { id: "ai", label: tr("AI · 圣何塞"), host: "ai.probe" },
-  { id: "claude", label: tr("Claude · 阿什本"), host: "claude.probe" },
 ];
 
 /** 5-Column Pure Borderless Vendor Latency Probes */
@@ -80,7 +79,7 @@ export function VendorLatencyGrid({
         }))
       : DEFAULT_VENDOR_PROBES;
   return (
-    <div className="grid grid-cols-5 gap-1 pt-1.5" aria-label={tr("线路延迟探针")}>
+    <div className={`grid ${items.length === 4 ? "grid-cols-4" : "grid-cols-5"} gap-1 pt-1.5`} aria-label={tr("线路延迟探针")}>
       {items.map((def) => {
         const hit = byId.get(def.id);
         const ms = typeof hit?.latencyMs === "number" ? hit.latencyMs : undefined;
