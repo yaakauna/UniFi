@@ -66,7 +66,7 @@ export function HardwarePortsSection({
       {!compact && (
         <div className="flex flex-col gap-0.5">
           <span className="whitespace-nowrap text-[length:var(--u5-fs-md)] font-semibold text-[var(--u5-ink)]">
-            OpenWrt · VM 100
+            OpenWRT
           </span>
           <div className="u5-mono truncate text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-3)]">
             {snap.router.cpuModel} / {snap.router.osVersion}

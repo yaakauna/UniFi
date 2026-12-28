@@ -262,7 +262,7 @@ export function OverviewWanSection({
           <div className="flex h-[122px] w-full flex-col items-center justify-center gap-2">
             <HardwareGlyph kind="proxy-node" size="lg" />
             <span className="text-[length:var(--u5-fs-base)] font-semibold text-[var(--u5-ink)]">
-              OpenWrt · VM 100
+              OpenWRT
             </span>
           </div>
           <span className="u5-mono text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-3)]">
