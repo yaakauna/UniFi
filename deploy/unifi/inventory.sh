@@ -20,6 +20,11 @@ while :; do
   awk -v now="$(date +%s)" '$1==0 || $1>now {print "L",$3,$2,$4}' /tmp/dhcp.leases
   ip -4 neigh show dev br-lan | awk '$2=="lladdr" && $NF!="FAILED" && $NF!="INCOMPLETE" {print "N",$1,$3,$NF}'
   sources
+  w4=$(ubus call network.interface.wan status 2>/dev/null | jsonfilter -e '@["ipv4-address"][0].address' 2>/dev/null || true)
+  wup=$(ubus call network.interface.wan status 2>/dev/null | jsonfilter -e '@.uptime' 2>/dev/null || true)
+  w6p=$(ubus call network.interface.wan_6 status 2>/dev/null | jsonfilter -e '@["ipv6-prefix"][0].address' 2>/dev/null || true)
+  w6m=$(ubus call network.interface.wan_6 status 2>/dev/null | jsonfilter -e '@["ipv6-prefix"][0].mask' 2>/dev/null || true)
+  [ -n "$w4$w6p" ] && printf 'W %s %s %s\n' "${w4:--}" "${w6p:+${w6p}/${w6m:-60}}" "${wup:-0}"
   echo END || exit
   sleep 20
 done

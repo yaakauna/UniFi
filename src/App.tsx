@@ -14,6 +14,7 @@ import {
   updateLiveMihomoRules,
 } from "./engine/liveAdapter";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { showBluetooth, showFloorplan } from "./lib/consoleModules";
 import { StatusPulseDot } from "./components/ui/Primitives";
 import { ControlStatusBar } from "./components/control/ControlStatusBar";
 import { N150Defs } from "./components/N150Defs";
@@ -84,11 +85,11 @@ const MODULE_TABS: Record<V5Module, TopTabItem[]> = {
   overview: [{ id: "dashboard", label: tr("网络概览") }],
   topology: [
     { id: "flow", label: tr("拓扑图") },
-    { id: "floorplan", label: tr("户型图") },
+    ...(showFloorplan ? [{ id: "floorplan", label: tr("户型图") }] : []),
   ],
   clients: [
     { id: "list", label: tr("网络终端") },
-    { id: "bluetooth", label: tr("蓝牙终端") },
+    ...(showBluetooth ? [{ id: "bluetooth", label: tr("蓝牙终端") }] : []),
   ],
   hardware: [
     { id: "ports", label: tr("端口与硬件") },

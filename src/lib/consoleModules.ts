@@ -1,6 +1,11 @@
-// Keep optional host tools available for deployments that also run containers or storage.
+// Feature flags tailored for this read-only OpenWrt side-router deployment.
 export const showHostTools = false;
+export const showWriteControls = false;
+export const showFloorplan = false;
+export const showBluetooth = false;
 
 export function visibleModule(id: string) {
-  return showHostTools || (id !== "docker" && id !== "drive");
+  if (!showHostTools && (id === "docker" || id === "drive")) return false;
+  if (!showWriteControls && id === "policy") return false;
+  return true;
 }

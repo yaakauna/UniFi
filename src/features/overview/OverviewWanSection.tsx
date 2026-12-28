@@ -316,13 +316,25 @@ export function OverviewWanSection({
                   : "—"}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-3 py-[3px]">
-              <span className="shrink-0 whitespace-nowrap text-[var(--u5-ink-2)]">{tr("温度 / 功耗")}</span>
-              <span className="u5-mono whitespace-nowrap font-medium text-[var(--u5-ink)]">
-                {typeof snap.router.tempC === "number" && snap.router.tempC > 0 ? `${Math.round(snap.router.tempC)}°C` : "—"}{" "}
-                {typeof snap.router.cpuPowerW === "number" ? `${snap.router.cpuPowerW.toFixed(1)} W` : ""}
-              </span>
-            </div>
+            {(typeof snap.router.tempC === "number" && snap.router.tempC > 0) || typeof snap.router.cpuPowerW === "number" ? (
+              <div className="flex items-center justify-between gap-3 py-[3px]">
+                <span className="shrink-0 whitespace-nowrap text-[var(--u5-ink-2)]">{tr("温度 / 功耗")}</span>
+                <span className="u5-mono whitespace-nowrap font-medium text-[var(--u5-ink)]">
+                  {typeof snap.router.tempC === "number" && snap.router.tempC > 0 ? `${Math.round(snap.router.tempC)}°C` : "—"}{" "}
+                  {typeof snap.router.cpuPowerW === "number" ? `${snap.router.cpuPowerW.toFixed(1)} W` : ""}
+                </span>
+              </div>
+            ) : (
+              typeof snap.mihomo.memoryMb === "number" &&
+              snap.mihomo.memoryMb > 0 && (
+                <div className="flex items-center justify-between gap-3 py-[3px]">
+                  <span className="shrink-0 whitespace-nowrap text-[var(--u5-ink-2)]">{tr("Mihomo 内存")}</span>
+                  <span className="u5-mono whitespace-nowrap font-medium text-[var(--u5-ink)]">
+                    {Math.round(snap.mihomo.memoryMb)} MB
+                  </span>
+                </div>
+              )
+            )}
             <div className="flex items-center justify-between gap-3 py-[3px]">
               <span className="shrink-0 whitespace-nowrap text-[var(--u5-ink-2)]">{tr("代理内核")}</span>
               <button type="button" onClick={onOpenProxy} className="u5-mono whitespace-nowrap font-medium text-[var(--u5-blue)] hover:underline">
@@ -410,7 +422,7 @@ export function OverviewWanSection({
           <IspHealthBar timeline={snap.ispTimeline} />
         </div>
 
-        <div className="text-xs text-[var(--u5-ink-2)]">HTTPS 延迟 · Mihomo / Proxies</div>
+        <div className="text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-2)]">HTTPS 延迟 · 直连 / Proxies / AI / Claude</div>
         <VendorLatencyGrid
           pings={pings}
           fallbackDirectMs={snap.router.wan1LatencyMs}

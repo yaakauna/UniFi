@@ -40,3 +40,14 @@ func TestInventoryLeaseWithActiveStaticAddress(t *testing.T) {
 		t.Fatal(c)
 	}
 }
+
+func TestAX6WanMeta(t *testing.T) {
+	w4, w6, up := ax6WanMeta("L 192.168.31.124 02:00:00:00:00:01 iPad\nW 10.21.195.125 2001:db8:abcd::/60 73595\n")
+	if w4 != "10.21.195.125" || w6 != "2001:db8:abcd::/60" || up != 73595 {
+		t.Fatalf("unexpected wan meta: %q %q %d", w4, w6, up)
+	}
+	w4, w6, up = ax6WanMeta("W - - 0\n")
+	if w4 != "" || w6 != "" || up != 0 {
+		t.Fatalf("expected empty wan meta, got %q %q %d", w4, w6, up)
+	}
+}

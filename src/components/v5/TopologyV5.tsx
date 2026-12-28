@@ -6,6 +6,7 @@ import { shallowEqual, useTelemetrySlice, type TelemetryState } from "../../stor
 import { HardwareGlyph } from "../HardwareGlyph";
 import { HomeFloorplan } from "../HomeFloorplan";
 import { IconSearch } from "./KubaiIcons";
+import { showFloorplan } from "../../lib/consoleModules";
 import { CapsuleSeg, UniFiCheckbox, fmtMbps } from "./UniFiPrimitives";
 import {
   activeBusColumns,
@@ -312,18 +313,20 @@ export function TopologyV5({
 
   return (
     <div className="ht-wrap u5-pane-scroll">
-      <div className="mb-3 flex items-center justify-between md:hidden">
-        <CapsuleSeg
-          value={subTab}
-          onChange={onSubTabChange}
-          options={[
-            { id: "flow", label: tr("拓扑图") },
-            { id: "floorplan", label: tr("户型图") },
-          ]}
-        />
-      </div>
+      {showFloorplan && (
+        <div className="mb-3 flex items-center justify-between md:hidden">
+          <CapsuleSeg
+            value={subTab}
+            onChange={onSubTabChange}
+            options={[
+              { id: "flow", label: tr("拓扑图") },
+              { id: "floorplan", label: tr("户型图") },
+            ]}
+          />
+        </div>
+      )}
 
-      {subTab === "floorplan" ? (
+      {showFloorplan && subTab === "floorplan" ? (
         <HomeFloorplan snap={snap} onSelectClient={onSelectClient} />
       ) : (
         <>

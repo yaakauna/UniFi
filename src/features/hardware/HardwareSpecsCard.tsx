@@ -70,6 +70,7 @@ export function HardwareSpecsCard({
   ];
 
   const usbDevByPort = new Map((io?.usbDevices ?? []).map((u) => [u.portLabel ?? "", u.name]));
+  const hasPhysicalHardware = Boolean(fan?.available || typeof snap.router.tempC === "number");
   const frontIoItems = [
     ...(io?.usb3Slots ?? []).map((s) => ({
       label: s.portLabel,
@@ -151,22 +152,24 @@ export function HardwareSpecsCard({
           )}
         </div>
 
-        <div className="grid grid-cols-3 gap-x-4 gap-y-3 border-t border-[var(--u5-hairline)] pt-3.5">
-          {sensorRows.map((s) => (
-            <div key={s.label}>
-              <div className="text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-3)]">{s.label}</div>
-              <div className={`u5-mono mt-0.5 text-[length:var(--u5-fs-md)] font-semibold ${s.tone}`}>{s.value}</div>
-              {s.label === tr("PWM 占空比") && fan?.available && Number.isFinite(fan.pwm) && (
-                <div className="u5-mono text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-2)]">{tr("寄存器 {0}", fan.pwm)}</div>
-              )}
-            </div>
-          ))}
-        </div>
+        {hasPhysicalHardware && (
+          <div className="grid grid-cols-3 gap-x-4 gap-y-3 border-t border-[var(--u5-hairline)] pt-3.5">
+            {sensorRows.map((s) => (
+              <div key={s.label}>
+                <div className="text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-3)]">{s.label}</div>
+                <div className={`u5-mono mt-0.5 text-[length:var(--u5-fs-md)] font-semibold ${s.tone}`}>{s.value}</div>
+                {s.label === tr("PWM 占空比") && fan?.available && Number.isFinite(fan.pwm) && (
+                  <div className="u5-mono text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-2)]">{tr("寄存器 {0}", fan.pwm)}</div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="u5-m-card flex flex-col gap-5 p-4 lg:!rounded-none lg:!border-0 lg:!bg-transparent lg:p-0 lg:!shadow-none">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <span className="u5-sec-title">{tr("平台规格、内置存储与接口状态")}</span>
+          <span className="u5-sec-title">{hasPhysicalHardware ? tr("平台规格、内置存储与接口状态") : tr("系统与采集节点规格")}</span>
           <span className="u5-mono text-[length:var(--u5-fs-sm)] text-[var(--u5-ink-3)]">
             {snap.router.kernelVersion
               ? /^linux\b/i.test(snap.router.kernelVersion)
@@ -177,12 +180,20 @@ export function HardwareSpecsCard({
         </div>
 
         <dl className="grid grid-cols-1 gap-x-3 gap-y-2 text-[length:var(--u5-fs-sm)] min-[380px]:grid-cols-2 md:gap-x-6">
-          {[
-            [tr("处理器"), snap.router.cpuModel],
-            [tr("温控芯片"), fan?.chip || "ITE IT8784E"],
-            [tr("网卡阵列"), "Intel I226-V × 6"],
-            [tr("温控阈值"), fan ? tr("{0}°C 起转 / {1}°C 满速", fan.autoStartC, fan.autoFullC) : "40°C / 75°C"],
-          ].map(([label, value]) => (
+          {(hasPhysicalHardware
+            ? [
+                [tr("处理器"), snap.router.cpuModel],
+                [tr("温控芯片"), fan?.chip || "—"],
+                [tr("系统版本"), snap.router.osVersion],
+                [tr("温控阈值"), fan ? tr("{0}°C 起转 / {1}°C 满速", fan.autoStartC, fan.autoFullC) : "—"],
+              ]
+            : [
+                [tr("运行环境"), "Proxmox VM 100 · OpenWrt"],
+                [tr("处理器"), snap.router.cpuModel],
+                [tr("系统版本"), snap.router.osVersion],
+                [tr("数据来源"), "AX6 WAN · Mihomo · Tailscale (.154)"],
+              ]
+          ).map(([label, value]) => (
             <div key={label} className="flex min-w-0 flex-col gap-1 border-b border-[var(--u5-hairline)] py-1.5 md:flex-row md:items-center md:justify-between md:gap-2">
               <dt className="shrink-0 text-[var(--u5-ink-3)]">{label}</dt>
               <dd className="u5-mono font-medium text-[var(--u5-ink)] [overflow-wrap:anywhere] md:truncate">{value}</dd>
@@ -219,35 +230,37 @@ export function HardwareSpecsCard({
           </div>
         )}
 
-        <div className="flex flex-col gap-2 border-t border-[var(--u5-hairline)] pt-3">
-          <div className="flex flex-col gap-1 text-[length:var(--u5-fs-sm)] md:flex-row md:items-center md:justify-between md:gap-0">
-            <span className="font-medium text-[var(--u5-ink-3)]">{tr("前面板 I/O 与网桥 MAC 分布")}</span>
-            {Object.keys(portMacCounts).length > 0 && (
-              <span className="u5-mono text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-2)]">
-                {Object.entries(portMacCounts)
-                  .sort(([a], [b]) => a.localeCompare(b))
-                  .map(([p, cnt]) => tr("{0}: {1} 台", p, cnt))
-                  .join(" / ")}
-              </span>
-            )}
+        {hasPhysicalHardware && (
+          <div className="flex flex-col gap-2 border-t border-[var(--u5-hairline)] pt-3">
+            <div className="flex flex-col gap-1 text-[length:var(--u5-fs-sm)] md:flex-row md:items-center md:justify-between md:gap-0">
+              <span className="font-medium text-[var(--u5-ink-3)]">{tr("前面板 I/O 与网桥 MAC 分布")}</span>
+              {Object.keys(portMacCounts).length > 0 && (
+                <span className="u5-mono text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-2)]">
+                  {Object.entries(portMacCounts)
+                    .sort(([a], [b]) => a.localeCompare(b))
+                    .map(([p, cnt]) => tr("{0}: {1} 台", p, cnt))
+                    .join(" / ")}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {frontIoItems.map((item) => (
+                <span
+                  key={item.label}
+                  className={`u5-mono inline-flex items-center gap-1.5 rounded-[var(--u5-r-xs)] border px-2 py-1 text-[length:var(--u5-fs-xs)] ${
+                    item.active
+                      ? "border-[var(--u5-blue)]/40 bg-[var(--u5-selected)] text-[var(--u5-blue)]"
+                      : "border-[var(--u5-hairline)] bg-[var(--u5-subtle)]/55 text-[var(--u5-ink-3)]"
+                  }`}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${item.active ? "bg-[var(--u5-ok)]" : "bg-[var(--u5-border)]"}`} />
+                  <span>{item.label}</span>
+                  <span className="opacity-75">{item.detail}</span>
+                </span>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {frontIoItems.map((item) => (
-              <span
-                key={item.label}
-                className={`u5-mono inline-flex items-center gap-1.5 rounded-[var(--u5-r-xs)] border px-2 py-1 text-[length:var(--u5-fs-xs)] ${
-                  item.active
-                    ? "border-[var(--u5-blue)]/40 bg-[var(--u5-selected)] text-[var(--u5-blue)]"
-                    : "border-[var(--u5-hairline)] bg-[var(--u5-subtle)]/55 text-[var(--u5-ink-3)]"
-                }`}
-              >
-                <span className={`h-1.5 w-1.5 rounded-full ${item.active ? "bg-[var(--u5-ok)]" : "bg-[var(--u5-border)]"}`} />
-                <span>{item.label}</span>
-                <span className="opacity-75">{item.detail}</span>
-              </span>
-            ))}
-          </div>
-        </div>
+        )}
       </section>
     </div>
   );

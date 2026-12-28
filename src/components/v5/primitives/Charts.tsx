@@ -1,6 +1,5 @@
 import { tr } from "../../../i18n/index.ts";
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { IspCarrierLogo } from "../../IspCarrierLogo";
 import { WIFI_EXCELLENT_DBM, WIFI_FAIR_DBM, WIFI_GOOD_DBM } from "../../../lib/signalTone";
 
 /** Official 5-Vendor Borderless Latency Probe Brand Logos (AliDNS / Apple / Cloudflare / Google / GitHub) */
@@ -33,6 +32,19 @@ export function ProbeVendorLogo({ id, size = 16 }: { id: string; size?: number }
           <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
         </svg>
       );
+    case "ai":
+      return (
+        <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="var(--u5-blue)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+          <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" />
+        </svg>
+      );
+    case "claude":
+      return (
+        <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="#D97757" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
+          <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" />
+        </svg>
+      );
     default:
       return (
         <svg viewBox="0 0 24 24" width={size - 0.5} height={size - 0.5} fill="currentColor" className="text-[var(--u5-ink)]" aria-hidden="true">
@@ -43,11 +55,11 @@ export function ProbeVendorLogo({ id, size = 16 }: { id: string; size?: number }
 }
 
 const DEFAULT_VENDOR_PROBES = [
-  { id: "cn", label: tr("阿里云"), host: "www.aliyun.com" },
-  { id: "apple", label: "Apple", host: "www.apple.com" },
-  { id: "cloudflare", label: "Cloudflare", host: "www.cloudflare.com" },
-  { id: "google", label: "Google", host: "www.google.com" },
-  { id: "github", label: "GitHub", host: "github.com" },
+  { id: "cn", label: tr("阿里云 · 直连"), host: "www.aliyun.com" },
+  { id: "apple", label: tr("Apple · 直连"), host: "www.apple.com" },
+  { id: "google", label: "Google · Proxies", host: "www.google.com" },
+  { id: "ai", label: tr("AI · 圣何塞"), host: "ai.probe" },
+  { id: "claude", label: tr("Claude · 阿什本"), host: "claude.probe" },
 ];
 
 /** 5-Column Pure Borderless Vendor Latency Probes */
@@ -59,9 +71,17 @@ export function VendorLatencyGrid({
   fallbackProxyMs?: number;
 }) {
   const byId = new Map((pings ?? []).map((p) => [p.id, p]));
+  const items =
+    pings && pings.length > 0
+      ? pings.map((p) => ({
+          id: p.id,
+          label: p.label,
+          host: p.host || "",
+        }))
+      : DEFAULT_VENDOR_PROBES;
   return (
     <div className="grid grid-cols-5 gap-1 pt-1.5" aria-label={tr("线路延迟探针")}>
-      {DEFAULT_VENDOR_PROBES.map((def) => {
+      {items.map((def) => {
         const hit = byId.get(def.id);
         const ms = typeof hit?.latencyMs === "number" ? hit.latencyMs : undefined;
         const labelText = hit?.lost
@@ -79,9 +99,9 @@ export function VendorLatencyGrid({
                 ? "text-[var(--u5-warn)]"
                 : "text-[var(--u5-bad)]";
         return (
-          <div key={def.id} title={`${hit?.host && hit.host !== def.host ? hit.label : def.label} (${hit?.host || def.host})`} className="flex flex-col items-center justify-center gap-1 py-0.5">
+          <div key={def.id} title={`${def.label}${def.host ? ` (${def.host})` : ""}`} className="flex flex-col items-center justify-center gap-1 py-0.5">
             <div className="flex h-[17px] items-center justify-center">
-              {hit?.host && hit.host !== def.host ? <IspCarrierLogo size={16} /> : <ProbeVendorLogo id={def.id} size={16} />}
+              <ProbeVendorLogo id={def.id} size={16} />
             </div>
             <span className={`u5-mono text-[length:var(--u5-fs-xs)] font-medium leading-none ${toneCls}`}>{labelText}</span>
           </div>

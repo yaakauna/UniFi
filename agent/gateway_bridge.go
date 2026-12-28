@@ -150,11 +150,11 @@ func NewHealthPinger(ping func(context.Context, string) (float64, string)) *Heal
 	in := gw.NewHealthPinger(activeSite(), ping)
 	if os.Getenv("UNIFI_PROBE_GROUP") != "" {
 		in.Targets = []gw.PingTarget{
-			{ID: "cn", Label: "阿里云", Host: "www.aliyun.com"},
-			{ID: "apple", Label: "Apple", Host: "www.apple.com"},
-			{ID: "cloudflare", Label: "Cloudflare", Host: "www.cloudflare.com"},
-			{ID: "google", Label: "Google", Host: "www.google.com"},
-			{ID: "github", Label: "GitHub", Host: "github.com"},
+			{ID: "cn", Label: "阿里云 · 直连", Host: "www.aliyun.com"},
+			{ID: "apple", Label: "Apple · 直连", Host: "www.apple.com"},
+			{ID: "google", Label: "Google · Proxies", Host: "www.google.com"},
+			{ID: "ai", Label: "AI · 圣何塞", Host: "ai.probe"},
+			{ID: "claude", Label: "Claude · 阿什本", Host: "claude.probe"},
 		}
 	}
 	p := &HealthPinger{in, &in.Mu, in.Targets, in.Started, false, nil}
@@ -258,17 +258,20 @@ func (g gatewayBridge) healthSampler(h *HealthHistory) {
 }
 func (g gatewayBridge) probeHealthTarget(c context.Context, h string) (float64, string) {
 	if group := os.Getenv("UNIFI_PROBE_GROUP"); group != "" {
-		path := "/robots.txt"
 		switch h {
+		case "www.aliyun.com":
+			return gw.MihomoDelayProbe(c, "https://www.aliyun.com/robots.txt", []string{"DIRECT"}, true, opsBridge(g).mihomoReqCtx)
+		case "www.apple.com":
+			return gw.MihomoDelayProbe(c, "https://www.apple.com/robots.txt", []string{"DIRECT"}, true, opsBridge(g).mihomoReqCtx)
 		case "www.google.com":
-			path = "/generate_204"
-		case "www.cloudflare.com":
-			path = "/cdn-cgi/trace"
-		case "www.aliyun.com", "www.apple.com", "github.com":
+			return gw.MihomoDelayProbe(c, "https://www.google.com/generate_204", []string{group}, true, opsBridge(g).mihomoReqCtx)
+		case "ai.probe":
+			return gw.MihomoDelayProbe(c, "https://www.gstatic.com/generate_204", []string{"AI", group}, true, opsBridge(g).mihomoReqCtx)
+		case "claude.probe":
+			return gw.MihomoDelayProbe(c, "https://www.gstatic.com/generate_204", []string{"Claude", group}, true, opsBridge(g).mihomoReqCtx)
 		default:
 			return 0, gw.PingUnavailable
 		}
-		return gw.MihomoDelayProbe(c, "https://"+h+path, []string{group}, true, opsBridge(g).mihomoReqCtx)
 	}
 	return gw.ProbeHealthTarget(c, h, g.a.siteConfig().LatencyProxyGroups(), g.a != nil && strings.TrimSpace(g.a.life.cfg.MihomoURL) != "" && g.a.life.httpClient != nil, opsBridge(g).mihomoReqCtx)
 }

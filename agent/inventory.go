@@ -6,11 +6,36 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
 
 type inventoryEntry struct{ IP, Name, Gateway string }
+
+// ax6WanMeta parses the optional "W <ipv4> <ipv6-prefix> <uptime-sec>" line emitted by AX6.
+func ax6WanMeta(sample string) (ipv4, ipv6Prefix string, uptimeSec int64) {
+	for _, line := range strings.Split(sample, "\n") {
+		f := strings.Fields(line)
+		if len(f) < 3 || f[0] != "W" {
+			continue
+		}
+		if ip := net.ParseIP(f[1]); ip != nil && ip.To4() != nil {
+			ipv4 = ip.To4().String()
+		}
+		if f[2] != "-" && strings.Contains(f[2], ":") {
+			if _, _, err := net.ParseCIDR(f[2]); err == nil {
+				ipv6Prefix = f[2]
+			}
+		}
+		if len(f) >= 4 {
+			if v, err := strconv.ParseInt(f[3], 10, 64); err == nil && v >= 0 {
+				uptimeSec = v
+			}
+		}
+	}
+	return ipv4, ipv6Prefix, uptimeSec
+}
 
 func inventoryFeed(dir, name string) string {
 	path := filepath.Join(dir, name)

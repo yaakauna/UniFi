@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -65,18 +66,41 @@ func readTailscaleLive() TailscaleTelemetry {
 	return out
 }
 
+func procRunningAny(names ...string) bool {
+	entries, err := os.ReadDir("/proc")
+	if err != nil {
+		return false
+	}
+	want := make(map[string]bool, len(names))
+	for _, n := range names {
+		want[n] = true
+	}
+	for _, e := range entries {
+		if !e.IsDir() || len(e.Name()) == 0 || e.Name()[0] < '0' || e.Name()[0] > '9' {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join("/proc", e.Name(), "comm"))
+		if err == nil && want[strings.TrimSpace(string(b))] {
+			return true
+		}
+	}
+	return false
+}
+
 func readHostServices() []HostServiceTelemetry {
 	defs := []struct {
-		id   string
-		name string
+		id    string
+		name  string
+		procs []string
 	}{
-		{"dnsmasq", "Dnsmasq DNS / DHCP"},
-		{"nikki", "Mihomo（Nikki）"},
-		{"tailscale", "Tailscale 外网救援"},
-		{"sqm", "SQM CAKE 防膨胀"},
-		{"dockerd", "Docker 引擎"},
-		{"uhttpd", "LuCI 管理后台"},
-		{"dropbear", "Dropbear SSH"},
+		{"openclash", "OpenClash / Mihomo", []string{"clash", "mihomo"}},
+		{"dnsmasq", "Dnsmasq DNS / DHCP", []string{"dnsmasq"}},
+		{"nikki", "Mihomo（Nikki）", []string{"mihomo"}},
+		{"tailscale", "Tailscale 外网救援", []string{"tailscaled"}},
+		{"sqm", "SQM CAKE 防膨胀", nil},
+		{"dockerd", "Docker 引擎", []string{"dockerd"}},
+		{"uhttpd", "LuCI 管理后台", []string{"uhttpd"}},
+		{"dropbear", "Dropbear SSH", []string{"dropbear"}},
 	}
 	var res []HostServiceTelemetry
 	for _, d := range defs {
@@ -90,7 +114,15 @@ func readHostServices() []HostServiceTelemetry {
 				running = true
 			}
 		}
+		if !running && len(d.procs) > 0 {
+			running = procRunningAny(d.procs...)
+		}
 		enabled := cmdRunTimeout(3*time.Second, initPath, "enabled") == nil
+		if !enabled {
+			if matches, _ := filepath.Glob("/etc/rc.d/S*" + d.id); len(matches) > 0 {
+				enabled = true
+			}
+		}
 		res = append(res, HostServiceTelemetry{
 			ID:      d.id,
 			Name:    d.name,

@@ -608,7 +608,7 @@ function ProxyOverviewMobile({
               onSelectCode={setSelectedRegionCode}
               onInspectDomain={onInspectFlows}
             />
-            <VpsUsage data={analytics} />
+            <VpsUsage data={analytics} snap={snap} />
           </>
         ) : (
           <div className="flex flex-col gap-2.5">
@@ -895,7 +895,7 @@ export function ProxyOverviewTab({
                 onSelectCode={(selected) => setRegionCode((prev) => ({ ...prev, selected }))}
                 onInspectDomain={onInspectFlows}
               />
-              <VpsUsage data={analytics} />
+              <VpsUsage data={analytics} snap={snap} />
             </>
           ) : (
             <div className="flex flex-col gap-3">

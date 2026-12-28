@@ -7,6 +7,7 @@ import {
 } from "../../components/v5/KubaiIcons";
 import type { ApRadioNode, ClientDevice, NetworkSnapshot } from "../../types/network";
 import { HardwareGlyph } from "../../components/HardwareGlyph";
+import { showBluetooth, showWriteControls } from "../../lib/consoleModules";
 import { formatPolicyLabel } from "./useClientsHistory";
 import { deviceControlState, type ControlStatus } from "../../components/control/controlModel";
 import { wifiSignalTextClass } from "../../lib/signalTone";
@@ -410,9 +411,11 @@ export function ClientListView({
           title={tr("网络终端")}
           right={
             <div className="u5-glass-pill">
-              <button type="button" onClick={() => onSubTabChange("bluetooth")} aria-label={tr("蓝牙终端")} title={tr("蓝牙终端")}>
-                <BluetoothIcon size={16.5} strokeWidth={1.9} />
-              </button>
+              {showBluetooth && (
+                <button type="button" onClick={() => onSubTabChange("bluetooth")} aria-label={tr("蓝牙终端")} title={tr("蓝牙终端")}>
+                  <BluetoothIcon size={16.5} strokeWidth={1.9} />
+                </button>
+              )}
               <button type="button" onClick={() => onOpenTimeline?.()} aria-label={tr("时光机")} title={tr("时光机")}>
                 <TimeMachine size={16.5} strokeWidth={1.9} />
               </button>
@@ -431,11 +434,10 @@ export function ClientListView({
             />
           </div>
 
-          {(
-            [
+          {showWriteControls &&
+            ([
               { id: "managed", label: tr("已管控"), count: counts.managed },
-            ] as const
-          ).map((chip) => {
+            ] as const).map((chip) => {
             const active = scope === chip.id;
             return (
               <button
@@ -476,8 +478,8 @@ export function ClientListView({
             options={[
               { id: "all", label: tr("全部 {0}", counts.all) },
               { id: "online", label: tr("在线 {0}", counts.online) },
-              { id: "offline", label: "离线 " + (counts.all-counts.online) },
-              { id: "managed", label: tr("已管控 {0}", counts.managed) },
+              { id: "offline", label: "离线 " + (counts.all - counts.online) },
+              ...(showWriteControls ? [{ id: "managed" as ClientScope, label: tr("已管控 {0}", counts.managed) }] : []),
             ]}
           />
 

@@ -12,6 +12,7 @@ import { ClientPathStrip } from "../../components/v5/ClientPathStrip";
 import { ConnectionLogList } from "../../components/v5/ConnectionLogList";
 import { ToggleSwitch } from "../../components/ui/Primitives";
 import { DevicePauseControls } from "../../components/control/DevicePauseControls";
+import { showWriteControls } from "../../lib/consoleModules";
 import { ConnectivityDiagnoser } from "../../components/control/ConnectivityDiagnoser";
 import { ClientDetailLogsPanel, type ClientModalTab } from "../../components/v5/ClientDetailLogsPanel";
 import { DualAreaChart, InsetKeyValueRow, fmtCompactRate, fmtGb } from "../../components/v5/UniFiPrimitives";
@@ -236,18 +237,25 @@ function ClientGovernanceSection({
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:gap-4">
       <section className="u5-m-card u5-detail-card flex flex-col p-4 md:border md:border-[var(--u5-hairline)] md:shadow-none lg:col-span-7">
         <div className="mb-2 flex h-6 items-center justify-between text-[length:var(--u5-fs-md)]">
-          <span className="font-semibold text-[var(--u5-ink)]">{tr("设备管控")}</span>
+          <span className="font-semibold text-[var(--u5-ink)]">
+            {showWriteControls ? tr("设备管控") : tr("网络与分流状态")}
+          </span>
+          {!showWriteControls && (
+            <span className="u5-badge bg-[var(--u5-subtle)] text-[var(--u5-ink-3)]">{tr("只读")}</span>
+          )}
         </div>
 
         <div className="flex min-h-[44px] items-center justify-between gap-3 text-[length:var(--u5-fs-base)]">
-          <span className="text-[var(--u5-ink)]">{tr("静态 IP 绑定")}</span>
+          <span className="text-[var(--u5-ink)]">{showWriteControls ? tr("静态 IP 绑定") : tr("IPv4 地址")}</span>
           <div className="flex items-center gap-3">
             {client.ip && <span className="u5-mono text-[length:var(--u5-fs-sm)] text-[var(--u5-ink-3)]">{client.ip}</span>}
-            <ToggleSwitch
-              checked={client.fixedIp}
-              ariaLabel={tr("静态 IP 绑定")}
-              onChange={() => onToggleFixedIp(client.id)}
-            />
+            {showWriteControls && (
+              <ToggleSwitch
+                checked={client.fixedIp}
+                ariaLabel={tr("静态 IP 绑定")}
+                onChange={() => onToggleFixedIp(client.id)}
+              />
+            )}
           </div>
         </div>
 
@@ -268,15 +276,19 @@ function ClientGovernanceSection({
           </span>
         </div>
 
-        <div className="border-t border-[var(--u5-hairline)]">
-          <DevicePauseControls
-            key={client.mac}
-            mac={client.mac}
-            name={client.alias || client.name}
-            wired={client.band === "wired"}
-          />
-        </div>
-        <div className="flex flex-1 flex-col">{detailPolicySlot}</div>
+        {showWriteControls && (
+          <>
+            <div className="border-t border-[var(--u5-hairline)]">
+              <DevicePauseControls
+                key={client.mac}
+                mac={client.mac}
+                name={client.alias || client.name}
+                wired={client.band === "wired"}
+              />
+            </div>
+            <div className="flex flex-1 flex-col">{detailPolicySlot}</div>
+          </>
+        )}
       </section>
 
       {compact ? (

@@ -154,6 +154,22 @@ func (a *Agent) publishTelemetryLocked() {
 	if path := os.Getenv("UNIFI_AX6"); path != "" {
 		_, sys.WanOnline = readAX6(path, time.Now())
 		sys.WanIP, sys.WanProto = "", "pppoe"
+		if invDir := os.Getenv("UNIFI_INVENTORY"); invDir != "" {
+			if w4, w6, wup := ax6WanMeta(inventoryFeed(invDir, "devices")); w4 != "" || w6 != "" {
+				sys.WanIP = w4
+				now := time.Now()
+				since := int64(0)
+				if wup > 0 {
+					since = now.Unix() - wup
+				}
+				sys.WanAddress = &wanAddressSummary{
+					Prefix:   w6,
+					Since:    since,
+					IP:       w4,
+					Observed: now,
+				}
+			}
+		}
 	}
 	wanRates := append([]RateSample(nil), a.rates.wanRates...)
 	wanHours := append([]WANHour(nil), a.rates.wanHours...)
