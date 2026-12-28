@@ -102,9 +102,20 @@ export function ClientPathStrip({ client, snap, compact }: ClientPathStripProps)
         ]
       : []),
     {
-      icon: (size) => <HardwareGlyph kind="gateway" ports={snap.ports} size={size} />,
-      title: tr("主路由"),
-      sub: [gwHost],
+      icon: (size) => (
+        <HardwareGlyph
+          kind={client.gateway === "71" ? "proxy-node" : "router-ap"}
+          size={size}
+        />
+      ),
+      title: client.gateway === "71" ? "OpenWrt" : "Redmi AX6",
+      sub: [
+        client.gateway === "71"
+          ? gwHost
+          : gwHost.includes(".")
+            ? gwHost.replace(/\.\d+$/, ".1")
+            : gwHost,
+      ],
       linkNext: wanPing,
       tone: "ok",
       linkTone: wanLinkTone,

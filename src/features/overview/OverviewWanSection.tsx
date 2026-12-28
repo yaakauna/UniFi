@@ -14,7 +14,7 @@ import {
 import type { NetworkSnapshot, SnapshotFreshness } from "../../types/network";
 import type { PingProbeItem } from "../../engine/policy6Api";
 import { IspCarrierLogo } from "../../components/IspCarrierLogo";
-import { N150Chassis } from "../../components/N150Chassis";
+import { HardwareGlyph } from "../../components/HardwareGlyph";
 import { CapsuleSeg, DualAreaChart, VendorLatencyGrid, fmtGb, fmtMbps, fmtUptimeZh } from "../../components/v5/UniFiPrimitives";
 
 export interface OverviewChartSeries {
@@ -259,8 +259,11 @@ export function OverviewWanSection({
           className="group flex flex-col items-center gap-1 pt-0.5 text-center"
           title={tr("查看硬件与物理网口")}
         >
-          <div className="flex h-[122px] w-full items-center justify-center">
-            <N150Chassis size={212} leads ports={snap.ports} />
+          <div className="flex h-[122px] w-full flex-col items-center justify-center gap-2">
+            <HardwareGlyph kind="proxy-node" size="lg" />
+            <span className="text-[length:var(--u5-fs-base)] font-semibold text-[var(--u5-ink)]">
+              OpenWrt · VM 100
+            </span>
           </div>
           <span className="u5-mono text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-3)]">
             {tr("运行 {0}", fmtUptimeZh(snap.router.uptimeSec))}

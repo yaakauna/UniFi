@@ -454,8 +454,8 @@ export function createLiveBaseSnapshot(): NetworkSnapshot {
     wanOnline: false,
     scenario: "normal",
     router: {
-      model: "BKHD H31XF-N150",
-      cpuModel: "Intel N150 (4C / 4T)",
+      model: "Redmi AX6",
+      cpuModel: "QEMU vCPU · OpenWrt VM",
       osVersion: "OpenWrt",
       kernelVersion: "",
       gatewayIp: inferGatewayIp(),

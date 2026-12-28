@@ -27,7 +27,7 @@ export function VpsUsage({ data }: { data: LiveTrafficAnalyticsResponse }) {
               <span><span className="text-[var(--u5-blue)]">●</span> 出口 {fmtBytes(s.exit)}</span>
               <span><span className="text-[var(--u5-ok)]">●</span> 中转 {fmtBytes(s.relay)}</span>
             </div>
-            <div className="u5-mono text-[var(--u5-ink-3)]">↓ {fmtBytes(s.down)}　↑ {fmtBytes(s.up)}</div>
+            <div className="u5-mono text-[var(--u5-ink-3)]">↑ {fmtBytes(s.up)}　↓ {fmtBytes(s.down)}</div>
           </div>
         ))}
       </div>
@@ -43,7 +43,7 @@ export function VpsUsage({ data }: { data: LiveTrafficAnalyticsResponse }) {
           </summary>
           <div className="u5-mono pl-4 pt-2">
             {p.chained && <div>中转组 HK_Fallback</div>}
-            ↓ {fmtBytes(p.down)}　↑ {fmtBytes(p.up)}　{p.conns} 次连接
+            ↑ {fmtBytes(p.up)}　↓ {fmtBytes(p.down)}　{p.conns} 次连接
           </div>
         </details>
       ))}

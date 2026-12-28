@@ -1,9 +1,6 @@
 import { tr } from "../../i18n/index.ts";
-import { useState } from "react";
 import type { EthernetPort, FanTelemetry, NetworkSnapshot } from "../../types/network";
 import { DeviceIcon } from "../../components/DeviceIcon";
-import { N150Chassis, type Perspective } from "../../components/N150Chassis";
-import { FrontInspector, FrontPorts } from "../../components/N150ChassisTwin";
 import {
   DualAreaChart,
   InsetKeyValueRow,
@@ -45,7 +42,6 @@ export function HardwarePortsSection({
   ports,
   activePort,
   activePortChart,
-  fan,
   compact,
   onSelectPort,
 }: {
@@ -57,9 +53,6 @@ export function HardwarePortsSection({
   compact: boolean;
   onSelectPort: (id: string) => void;
 }) {
-  const [chassisView, setChassisView] = useState<Perspective>("rear");
-  const [chassisManual, setChassisManual] = useState(false);
-  const [selectedFrontPort, setSelectedFrontPort] = useState<string>("HDMI");
 
   const peakUp = activePortChart.up.length > 0 ? Math.max(...activePortChart.up) : 0;
   const peakDown = activePortChart.down.length > 0 ? Math.max(...activePortChart.down) : 0;
@@ -73,7 +66,7 @@ export function HardwarePortsSection({
       {!compact && (
         <div className="flex flex-col gap-0.5">
           <span className="whitespace-nowrap text-[length:var(--u5-fs-md)] font-semibold text-[var(--u5-ink)]">
-            BKHD H31XF-N150
+            OpenWrt · VM 100
           </span>
           <div className="u5-mono truncate text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-3)]">
             {snap.router.cpuModel} / {snap.router.osVersion}
@@ -81,39 +74,8 @@ export function HardwarePortsSection({
         </div>
       )}
 
-      <div className="u5-n150-stage relative flex h-[210px] w-full items-center justify-center overflow-hidden sm:h-[250px] lg:h-[260px] [&_.bk-drawing]:!my-0 [&_.bk-drawing]:shrink-0">
-        <N150Chassis
-          view={chassisView}
-          manual={chassisManual}
-          artPrefix="hw-front"
-          onCamera={(v, m) => {
-            setChassisView(v);
-            setChassisManual(m);
-          }}
-          select={(id) => {
-            const hit = ports.find((p) => p.id.toLowerCase() === id.toLowerCase());
-            if (hit) onSelectPort(hit.id);
-            else setSelectedFrontPort(id);
-          }}
-          ports={ports}
-          io={snap.router.hardwareIo}
-          online={true}
-          rpm={fan?.rpm ?? snap.router.fanRpm}
-        />
-      </div>
-
       <div className="flex flex-col gap-2">
-        {chassisView === "front" ? (
-          <div className="bk-twin !flex min-h-[84px] w-full items-center [container-type:inline-size] [&_.bk-front]:!min-h-[84px] [&_.bk-front]:w-full [&_.bk-front]:!pb-0 [&_.bk-front_button]:rounded-[var(--u5-r-ctrl)] [&_.bk-front_button]:px-1 [&_.bk-front_button]:py-1.5 [&_.bk-front_button]:transition [&_.bk-front_button:hover]:bg-[var(--u5-hover)]">
-            <FrontPorts
-              active={selectedFrontPort}
-              select={setSelectedFrontPort}
-              io={snap.router.hardwareIo}
-              artPrefix="hw-front"
-            />
-          </div>
-        ) : (
-          <div className="grid min-h-[84px] w-full grid-cols-6 items-center gap-1.5 lg:hidden" role="group" aria-label={tr("背面 6 口 2.5G 物理网口")}>
+          <div className="grid min-h-[84px] w-full grid-cols-2 items-center gap-1.5" role="group" aria-label={tr("采集接口")}>
             {ports.map((p) => {
               const isSelected = activePort?.id === p.id;
               const up = p.status !== "down";
@@ -146,14 +108,9 @@ export function HardwarePortsSection({
               );
             })}
           </div>
-        )}
 
         <div className="flex min-h-[42px] items-center border-t border-[var(--u5-hairline)] pt-2.5">
-          {chassisView === "front" ? (
-            <div className="bk-twin !block w-full [&_.bk-inspector]:!border-t-0 [&_.bk-inspector]:!pt-0">
-              <FrontInspector id={selectedFrontPort} io={snap.router.hardwareIo} />
-            </div>
-          ) : activePort ? (
+          {activePort ? (
             compact ? (
               <div className="flex w-full items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2.5">
