@@ -6,6 +6,7 @@ import (
 	"homelab-agent/internal/guardian"
 	hw "homelab-agent/internal/hardware"
 	"net/http"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -149,6 +150,10 @@ func (a *Agent) publishTelemetryLocked() {
 	a.rates.mu.Lock()
 	sys.WanLatencyMs, sys.WanHopMs = a.rates.wanLatencies(time.Now())
 	sys.WanOnline = sys.WanIP != "" && !a.rates.lineDown(time.Now())
+	if path := os.Getenv("UNIFI_AX6"); path != "" {
+		_, sys.WanOnline = readAX6(path, time.Now())
+		sys.WanIP, sys.WanProto = "", "pppoe"
+	}
 	wanRates := append([]RateSample(nil), a.rates.wanRates...)
 	wanHours := append([]WANHour(nil), a.rates.wanHours...)
 	a.rates.mu.Unlock()

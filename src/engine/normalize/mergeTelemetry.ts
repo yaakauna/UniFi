@@ -67,7 +67,7 @@ export function mergeLiveTelemetry(
   const protocol = cleanStr(sys.wanProto);
   const protocolLabel = protocol === "pppoe" ? "PPPoE" : protocol.toUpperCase();
   const uplink = protocolLabel ? `WAN (${protocolLabel})` : "WAN";
-  const publicState = wanOnline ? uplink : tr("WAN 未连接");
+  const publicState = wanOnline ? uplink : tr("AX6 采样不可用");
   const wanLabel = wanOnline && wanIpStr ? `${uplink} / ${wanIpStr}` : publicState;
 
   const tailscaleRaw =

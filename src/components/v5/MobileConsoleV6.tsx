@@ -11,7 +11,6 @@ import {
   IconCpu as Cpu,
   IconHardDrive as HardDrive,
   IconTimeMachine as TimeMachine,
-  IconRadio as Radio,
   IconSearch as Search,
   IconSettings as Settings,
   IconShieldCheck as ShieldCheck,
@@ -126,9 +125,7 @@ export function MobileConsoleV6({ snap, unreadAlarms, onNavigate }: MobileConsol
   const docker = snap ? snap.docker : storeSlice.docker;
   const tempC = snap ? snap.router.tempC : storeSlice.tempC;
   const ispPeakMbps = snap ? snap.router.ispPeakMbps : storeSlice.ispPeakMbps;
-  const clients = snap ? snap.clients : storeSlice.clients;
   const storage = snap ? snap.storage : storeSlice.storage;
-  const apNodes = snap ? snap.apNodes : storeSlice.apNodes;
   const systemEvents = snap ? snap.systemEvents : storeSlice.systemEvents;
   const resolvedUnreadAlarms =
     unreadAlarms ??
@@ -137,7 +134,6 @@ export function MobileConsoleV6({ snap, unreadAlarms, onNavigate }: MobileConsol
   const upPorts = ports.filter((p) => p.status !== "down").length;
   const runningDocker = docker.filter((d) => d.status === "running").length;
   const tempStr = typeof tempC === "number" && tempC > 0 ? `${Math.round(tempC)}°C` : "";
-  const wirelessCount = clients.filter((c) => c.online && c.band !== "wired").length;
   const storageUsedPct = (() => {
     const dataDrives = storage.filter((d) => !d.mountPoint || d.mountPoint !== "/");
     const total = dataDrives.reduce((s, d) => s + (d.totalGb || 0), 0);
@@ -161,8 +157,8 @@ export function MobileConsoleV6({ snap, unreadAlarms, onNavigate }: MobileConsol
     },
     {
       dest: "floorplan",
-      title: tr("户型与信号"),
-      metric: apNodes.length > 0 ? tr("{0} 个 AP", apNodes.length) : "",
+      title: tr("户型图"),
+      metric: "",
       tileCls: "bg-[var(--u5-subtle)] text-[var(--u5-ink-2)]",
       icon: <Wifi size={18} strokeWidth={1.9} variant="line-duo" />,
     },
@@ -172,13 +168,6 @@ export function MobileConsoleV6({ snap, unreadAlarms, onNavigate }: MobileConsol
       metric: [tempStr, tr("{0} 口", upPorts)].filter(Boolean).join(" / "),
       tileCls: "bg-[var(--u5-subtle)] text-[var(--u5-ink-2)]",
       icon: <Cpu size={18} strokeWidth={1.9} variant="line-duo" />,
-    },
-    {
-      dest: "radio",
-      title: tr("无线与射频"),
-      metric: wirelessCount > 0 ? tr("{0} 终端", wirelessCount) : tr("{0} 个 AP", apNodes.length),
-      tileCls: "bg-[var(--u5-subtle)] text-[var(--u5-ink-2)]",
-      icon: <Radio size={18} strokeWidth={1.9} variant="line-duo" />,
     },
   ];
 

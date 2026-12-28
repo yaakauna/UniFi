@@ -16,7 +16,6 @@ import { ConnectivityDiagnoser } from "../../components/control/ConnectivityDiag
 import { ClientDetailLogsPanel, type ClientModalTab } from "../../components/v5/ClientDetailLogsPanel";
 import { DualAreaChart, InsetKeyValueRow, fmtCompactRate, fmtGb } from "../../components/v5/UniFiPrimitives";
 import { fmtBytes } from "../../lib/format";
-import { wifiSignalTextClass } from "../../lib/signalTone";
 import { ClientDetailMobileShell } from "./ClientDetailMobileShell";
 import { ClientDetailDesktopShell } from "./ClientDetailDesktopShell";
 import { HostServicesCard } from "../../components/services/HostServicesCard";
@@ -219,7 +218,6 @@ function ClientAppsAndLogsSection({
 
 function ClientGovernanceSection({
   client,
-  bandLabel,
   policyLabel,
   compact,
   detailPolicySlot,
@@ -310,14 +308,6 @@ function ClientGovernanceSection({
                 [tr("MAC 地址"), client.mac || "-"],
                 [tr("主机名"), client.localDns || client.hostname || "-"],
                 [tr("接入节点"), client.uplinkLabel || tr("主路由")],
-                [
-                  tr("频段 / 信号"),
-                  client.band === "wired"
-                    ? bandLabel
-                    : `${client.ssid || bandLabel}${
-                        typeof client.signalDbm === "number" && client.signalDbm < 0 ? ` (${client.signalDbm} dBm)` : ""
-                      }`,
-                ],
                 ...(client.experiencePct != null ? [[tr("接入质量"), `${client.experiencePct}%`]] : []),
                 [tr("设备型号"), client.model || client.name || "-"],
               ].map(([k, v]) => (
@@ -327,9 +317,7 @@ function ClientGovernanceSection({
                     className={`u5-mono truncate text-right ${
                       k === tr("接入质量")
                         ? "font-medium text-[var(--u5-ok)]"
-                        : k === tr("频段 / 信号") && client.band !== "wired" && typeof client.signalDbm === "number" && client.signalDbm < 0
-                          ? `font-medium ${wifiSignalTextClass(client.signalDbm)}`
-                          : "text-[var(--u5-ink)]"
+                        : "text-[var(--u5-ink)]"
                     }`}
                     title={v}
                   >

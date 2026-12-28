@@ -1,3 +1,4 @@
+const showWireless = false;
 import { tr } from "../../i18n/index.ts";
 import { IconChevronRight as ChevronRight } from "../../components/v5/KubaiIcons";
 import type { ClientDevice, NetworkSnapshot } from "../../types/network";
@@ -296,7 +297,7 @@ export function OverviewClientsSection({
         </section>
       )}
 
-      <section className="flex flex-col gap-5">
+{showWireless && (      <section className="flex flex-col gap-5">
         <div className="grid grid-cols-1 items-stretch gap-x-6 gap-y-5 border-t border-[var(--u5-hairline)] pt-4 lg:grid-cols-12">
           <div className="flex flex-col justify-between gap-2.5 lg:col-span-6">
             <div className="flex min-h-7 items-center justify-between gap-2">
@@ -428,7 +429,7 @@ export function OverviewClientsSection({
           </div>
           <WifiSignalRuler dots={signalDots} onSelectClient={onOpenClientDetail} />
         </div>
-      </section>
+      </section>)}
 
       <section className="flex flex-col gap-2 border-t border-[var(--u5-hairline)] pt-4">
         <div className="flex items-center justify-between">

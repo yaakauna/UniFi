@@ -9,7 +9,7 @@ import type { ApRadioNode, ClientDevice, NetworkSnapshot } from "../../types/net
 import { HardwareGlyph } from "../../components/HardwareGlyph";
 import { deviceControlState, type ControlStatus } from "../../components/control/controlModel";
 import { wifiSignalTextClass } from "../../lib/signalTone";
-import { CapsuleSeg, InlineSparkline, MobileGlassHeader, OutlineSeg, SignalBars, fmtCompactRate, fmtGb } from "../../components/v5/UniFiPrimitives";
+import { CapsuleSeg, InlineSparkline, MobileGlassHeader, OutlineSeg, fmtCompactRate, fmtGb } from "../../components/v5/UniFiPrimitives";
 import type { ClientsSubTab } from "../../components/v5/ClientsV5";
 
 interface ClientListViewProps {
@@ -176,18 +176,6 @@ function ClientTableRow({
                 ? c.band.toUpperCase()
                 : "—"}
         </div>
-      </td>
-      <td className="u5-mono">
-        {c.band === "wired" ? (
-          <span className="text-[var(--u5-ink-2)]">{tr("100% 有线")}</span>
-        ) : typeof c.signalDbm === "number" && c.signalDbm < 0 ? (
-          <span className={`inline-flex items-center font-medium ${wifiSignalTextClass(c.signalDbm)}`}>
-            <SignalBars dbm={c.signalDbm} />
-            {c.signalDbm} dBm
-          </span>
-        ) : (
-          <span className="text-[var(--u5-ink-3)]">-</span>
-        )}
       </td>
       <td>
         <span
@@ -422,7 +410,6 @@ export function ClientListView({
 
           {(
             [
-              { id: "2.4g", label: "2.4G", count: counts.g24 },
               { id: "managed", label: tr("已管控"), count: counts.managed },
             ] as const
           ).map((chip) => {
@@ -453,7 +440,6 @@ export function ClientListView({
           options={[
             { id: "all", label: tr("全部 ({0})", counts.all) },
             { id: "online", label: tr("在线 ({0})", counts.online) },
-            { id: "5g", label: `5G (${counts.g5})` },
             { id: "wired", label: tr("有线 ({0})", counts.wired) },
           ]}
         />
@@ -467,8 +453,6 @@ export function ClientListView({
             options={[
               { id: "all", label: tr("全部 {0}", counts.all) },
               { id: "online", label: tr("在线 {0}", counts.online) },
-              { id: "5g", label: `5G ${counts.g5}` },
-              { id: "2.4g", label: `2.4G ${counts.g24}` },
               { id: "wired", label: tr("有线 {0}", counts.wired) },
               { id: "managed", label: tr("已管控 {0}", counts.managed) },
             ]}
@@ -506,10 +490,9 @@ export function ClientListView({
         <div className="overflow-x-auto">
           <table className="u5-tbl w-full table-fixed">
             <colgroup>
-              <col style={{ width: "30%" }} />
-              <col style={{ width: "12%" }} />
+              <col style={{ width: "36%" }} />
               <col style={{ width: "16%" }} />
-              <col style={{ width: "10%" }} />
+              <col style={{ width: "16%" }} />
               <col style={{ width: "9%" }} />
               <col style={{ width: "13%" }} />
               <col style={{ width: "10%" }} />
@@ -519,7 +502,6 @@ export function ClientListView({
                 <th>{tr("终端设备")}</th>
                 <th>{tr("IP 地址")}</th>
                 <th>{tr("接入上联")}</th>
-                <th>{tr("信号体验")}</th>
                 <th>{tr("代理出口")}</th>
                 <th>{tr("实时速率")}</th>
                 <th className="text-right">{tr("累计流量")}</th>

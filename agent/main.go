@@ -187,6 +187,13 @@ func main() {
 	flag.StringVar(&cfg.MihomoURL, "mihomo-url", "http://127.0.0.1:9090", "Mihomo external controller URL")
 	flag.StringVar(&cfg.MihomoSecret, "mihomo-secret", os.Getenv("MIHOMO_SECRET"), "Mihomo external controller secret")
 	flag.Parse()
+	if path := os.Getenv("UNIFI_KEY_FILE"); path != "" {
+		secret, err := os.ReadFile(path)
+		if err != nil || len(secret) == 0 {
+			log.Fatal("missing Mihomo credentials")
+		}
+		cfg.MihomoSecret = string(secret)
+	}
 
 	if err := prepareRouter(cfg); err != nil {
 		log.Fatalf("router resource protection: %v", err)

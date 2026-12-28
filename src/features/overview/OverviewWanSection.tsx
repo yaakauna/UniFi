@@ -1,3 +1,4 @@
+const showWireless = false;
 import { tr } from "../../i18n/index.ts";
 import {
   IconCloud as Cloud,
@@ -160,7 +161,7 @@ export function OverviewThroughputPanel({
     <section className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-[length:var(--u5-fs-md)] font-semibold text-[var(--u5-ink)]">{tr("互联网实时吞吐")}</span>
+          <span className="text-[length:var(--u5-fs-md)] font-semibold text-[var(--u5-ink)]">{snap.wanOnline ? "AX6 · 互联网实时吞吐" : "AX6 · 采样不可用"}</span>
           <FreshnessBadge freshness={snap.freshness} />
           <span className="u5-mono text-[length:var(--u5-fs-sm)] text-[var(--u5-ink-2)]">
             {tr("24 小时总计")}{" "}<strong className="font-medium text-[var(--u5-ink)]">{fmtGb(total24hGb)}</strong>
@@ -265,13 +266,13 @@ export function OverviewWanSection({
           </span>
         </button>
 
-        <div className="u5-mono grid grid-cols-4 gap-1 rounded-[var(--u5-r-sm)] bg-[var(--u5-subtle)] px-2 py-1.5 text-center text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-2)]">
+        <div className="u5-mono grid grid-cols-3 gap-1 rounded-[var(--u5-r-sm)] bg-[var(--u5-subtle)] px-2 py-1.5 text-center text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-2)]">
           <button type="button" onClick={onOpenHardware} className="hover:text-[var(--u5-blue)]">
             <span className="font-semibold text-[var(--u5-ink)]">{upPorts}/{snap.ports.length}</span>{" "}{tr("口")}
           </button>
-          <button type="button" onClick={onOpenRadio} className="hover:text-[var(--u5-blue)]">
+{showWireless && (          <button type="button" onClick={onOpenRadio} className="hover:text-[var(--u5-blue)]">
             <span className="font-semibold text-[var(--u5-ink)]">{snap.apNodes.length}</span> AP
-          </button>
+          </button>)}
           <button type="button" onClick={onOpenClients} className="hover:text-[var(--u5-blue)]">
             <span className="font-semibold text-[var(--u5-ink)]">{onlineCount}</span>{" "}{tr("终端")}
           </button>
@@ -285,7 +286,7 @@ export function OverviewWanSection({
           value={sidebarTab}
           onChange={onSidebarTabChange}
           options={[
-            { id: "wan1", label: "WAN1" },
+            { id: "wan1", label: "AX6 WAN" },
             { id: "tailscale", label: "Tailscale" },
           ]}
         />

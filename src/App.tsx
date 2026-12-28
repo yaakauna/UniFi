@@ -92,7 +92,6 @@ const MODULE_TABS: Record<V5Module, TopTabItem[]> = {
   ],
   hardware: [
     { id: "ports", label: tr("端口与硬件") },
-    { id: "radio", label: tr("射频与信道") },
   ],
   timeline: [{ id: "main", label: tr("时光机") }],
   proxy: [

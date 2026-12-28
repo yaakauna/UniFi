@@ -113,6 +113,18 @@ func (a *Agent) samplePortsNow() {
 		wan = gw.WANStatus{}
 	}
 	a.cache.mu.RUnlock()
+	if path := os.Getenv("UNIFI_AX6"); path != "" {
+		reads, present := readSysfsPorts("")
+		wan = gw.WANStatus{Proto: "pppoe"}
+		if rd, ok := readAX6(path, time.Now()); ok {
+			wan.L3Device = rd.name
+			wan.Up = true
+			present[rd.name] = true
+			reads = append(reads, rd)
+		}
+		applyPortReads(a, reads, present, time.Now(), wan)
+		return
+	}
 	reads, present := readSysfsPorts(wan.Port())
 	applyPortReads(a, reads, present, time.Now(), wan)
 }
@@ -272,4 +284,20 @@ func (a *Agent) readPorts() []PortTelemetry {
 		a.cache.mu.RUnlock()
 	}
 	return out
+}
+
+// AX6 samples use the receiver's clock. A new PPP interface gets a new baseline.
+func readAX6(path string, now time.Time) (rawPortRead, bool) {
+	data, err := os.ReadFile(path)
+	var stamp, index int64
+	var rx, tx uint64
+	if err != nil {
+		return rawPortRead{}, false
+	}
+	n, err := fmt.Sscan(string(data), &stamp, &index, &rx, &tx)
+	ts := time.Unix(stamp, 0)
+	if err != nil || n != 4 || index <= 0 || ts.After(now) || now.Sub(ts) > 7*time.Second {
+		return rawPortRead{}, false
+	}
+	return rawPortRead{name: fmt.Sprintf("ax6-pppoe-%d", index), state: "up", duplex: "--", sampleAt: ts, rxB: rx, txB: tx, rxOK: true, txOK: true}, true
 }

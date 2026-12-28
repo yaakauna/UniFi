@@ -2,7 +2,6 @@ import { tr } from "../../i18n/index.ts";
 import { useEffect, useMemo, useState } from "react";
 import {
   IconCpu as Cpu,
-  IconRadio as Radio,
   IconSearch as Search,
 } from "./KubaiIcons";
 import type { EthernetPort, NetworkSnapshot } from "../../types/network";
@@ -27,6 +26,7 @@ import { HostServicesCard } from "../services/HostServicesCard";
 
 export { portDirections };
 
+const showWireless = false;
 export type HardwareSubTab = "ports" | "radio";
 
 interface HardwareRadioV5Props {
@@ -105,7 +105,7 @@ export function HardwareRadioV5({
   const mobileHeader = compact && (
     <div className="flex flex-col gap-3">
       <MobileGlassHeader
-        title={tr("网关与射频")}
+        title={tr("网关与网口")}
         right={
           <button
             type="button"
@@ -118,18 +118,17 @@ export function HardwareRadioV5({
         }
       />
       <OutlineSeg
-        ariaLabel={tr("硬件与射频切换")}
+        ariaLabel={tr("硬件")}
         value={subTab}
         onChange={onSubTabChange}
         options={[
           { id: "ports", label: tr("网关与网口"), icon: <Cpu size={15} /> },
-          { id: "radio", label: tr("无线与射频"), icon: <Radio size={15} /> },
         ]}
       />
     </div>
   );
 
-  if (subTab === "radio") {
+  if (showWireless && subTab === "radio") {
     return (
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-4 py-4 lg:gap-6 lg:px-8 lg:py-6">
         {mobileHeader}

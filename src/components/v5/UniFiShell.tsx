@@ -68,7 +68,7 @@ const RAIL_PRIMARY: Array<{ id: V5Module; label: string; icon: React.ComponentTy
   { id: "overview", label: tr("网络概览"), icon: IconHome },
   { id: "topology", label: tr("拓扑与户型"), icon: IconTopology },
   { id: "clients", label: tr("网络终端"), icon: IconLaptop },
-  { id: "hardware", label: tr("硬件与射频"), icon: IconCpu },
+  { id: "hardware", label: tr("硬件与网口"), icon: IconCpu },
   { id: "timeline", label: tr("时光机"), icon: IconTimeMachine },
 ];
 

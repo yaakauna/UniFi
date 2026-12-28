@@ -1,3 +1,4 @@
+const showWireless = false;
 import { tr } from "../../i18n/index.ts";
 import {
   IconChevronRight as ChevronRight,
@@ -152,10 +153,10 @@ export function OverviewMobile({
             <Cpu size={14} className="text-[var(--u5-ink-3)]" />
             <span>{upPorts}</span>
           </button>
-          <button type="button" onClick={onOpenRadio} className="inline-flex items-center gap-1 active:opacity-70" aria-label={tr("无线 AP")}>
+{showWireless && (          <button type="button" onClick={onOpenRadio} className="inline-flex items-center gap-1 active:opacity-70" aria-label={tr("无线 AP")}>
             <Wifi size={14} className="text-[var(--u5-ink-3)]" />
             <span>{snap.apNodes.length}</span>
-          </button>
+          </button>)}
           <button type="button" onClick={onOpenClients} className="inline-flex items-center gap-1 active:opacity-70" aria-label={tr("在线终端")}>
             <Laptop size={14} className="text-[var(--u5-ink-3)]" />
             <span>{onlineCount}</span>
@@ -225,7 +226,7 @@ export function OverviewMobile({
         </button>
       </section>
 
-      <section className="u5-m-card flex flex-col gap-3 p-4">
+{showWireless && (      <section className="u5-m-card flex flex-col gap-3 p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-baseline gap-2">
             <span className="text-[length:var(--u5-fs-lg)] font-semibold text-[var(--u5-ink)]">{tr("无线覆盖")}</span>
@@ -239,7 +240,7 @@ export function OverviewMobile({
         </div>
 
         <WifiSignalRuler dots={signalDots} compact />
-      </section>
+      </section>)}
 
       <section className="grid grid-cols-3 gap-2.5">
         {shortcuts.map((item) => {
