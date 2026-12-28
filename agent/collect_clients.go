@@ -45,11 +45,32 @@ func readStaticDHCPMACs() map[string]string {
 }
 
 func (a *Agent) readClients(connsByIP map[string]int) []ClientTelemetry {
+	originalCounts := connsByIP
+	dir := os.Getenv("UNIFI_INVENTORY")
+	var local map[string]bool
+	if dir != "" {
+		local = sourcesIn(inventoryFeed(dir, "local"))
+		online := make(map[string]int)
+		for ip, n := range originalCounts {
+			online[ip] = n
+		}
+		for ip := range local {
+			online[ip] = 1
+		}
+		connsByIP = online
+	}
 	staticMACs := readStaticDHCPMACs()
 	apSnapshot := snapshotAPClients(a)
 
 	byMAC, hasDhcpLease := readDHCPLeases(staticMACs, apSnapshot, connsByIP)
 	neighReachable, neighFailed, ipClaims := mergeIPv4Neighbors(byMAC, staticMACs, apSnapshot, connsByIP, a.siteConfig())
+	if dir != "" {
+		mergeInventory(inventoryFeed(dir, "devices"), local, byMAC, hasDhcpLease, neighReachable)
+		for _, c := range byMAC {
+			c.Conns = originalCounts[c.IP]
+			addIPClaim(ipClaims, c.IP, c.MAC)
+		}
+	}
 	nextIPConflicts := detectIPConflicts(byMAC, ipClaims)
 	bestByIP := selectBestClientsByIP(byMAC, apSnapshot, hasDhcpLease, neighReachable, neighFailed)
 
@@ -57,6 +78,9 @@ func (a *Agent) readClients(connsByIP map[string]int) []ClientTelemetry {
 	populateRouterLocalIPs(nextIPToName, a.siteConfig().RouterDisplayName())
 	applyIPv6NeighborsAndSwap(a, byMAC, nextIPToName, nextIPToMac, nextMacToIPv4, nextIPConflicts)
 
+	if dir != "" && os.Getenv("UNIFI_PROFILE_DIR") != "" {
+		list = retainInventory(os.Getenv("UNIFI_PROFILE_DIR")+"/inventory.json", list)
+	}
 	sort.Slice(list, func(i, j int) bool {
 		if list[i].Online != list[j].Online {
 			return list[i].Online

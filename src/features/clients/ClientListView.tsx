@@ -160,9 +160,9 @@ function ClientTableRow({
         {c.fixedIp && <div className="text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-3)]">{tr("固定 IP")}</div>}
       </td>
       <td>
-        <div className="text-[var(--u5-ink)]">{uplinkText || "—"}</div>
+        <div className="text-[var(--u5-ink)]">{c.gateway ? gatewayLabel(c) : uplinkText || "—"}</div>
         <div className="u5-mono text-[length:var(--u5-fs-xs)] text-[var(--u5-ink-3)]">
-          {c.band === "wired"
+          {c.gateway ? (c.gateway === "both" ? "两边均有连接记录" : c.mac) : c.band === "wired"
             ? typeof linkSpeed === "number" && linkSpeed > 0
               ? tr("有线 {0}", linkSpeed >= 1000 ? `${linkSpeed / 1000}GbE` : `${linkSpeed}M`)
               : tr("有线直连")
@@ -238,7 +238,7 @@ function ClientMobileRow({
   const uplinkText = resolveClientUplink(c, apNodes);
   const shortAp = shortenApName(uplinkText);
   const bandText = formatMobileBand(c);
-  const mobileSub = [bandText, shortAp].filter(Boolean).join(" / ") || c.mac || "";
+  const mobileSub = c.gateway ? gatewayLabel(c) + " · " + c.ip : [bandText, shortAp].filter(Boolean).join(" / ") || c.mac || "";
   const rightMetric = (() => {
     if (!c.online) {
       const hasTotal = typeof c.totalRxGb === "number" || typeof c.totalTxGb === "number";
@@ -315,7 +315,12 @@ function ClientMobileRow({
   );
 }
 
-type ClientScope = "all" | "online" | "5g" | "2.4g" | "wired" | "managed";
+function gatewayLabel(c: ClientDevice) {
+ const label=({ax6:"AX6 · .1",dhcp:"AX6 · DHCP 推断","71":"OpenWrt · .71",both:"AX6 + OpenWrt",unknown:"网关未知"} as Record<string,string>)[c.gateway || "unknown"];
+ return c.online ? label : "离线 · "+label;
+}
+
+type ClientScope = "offline" | "all" | "online" | "5g" | "2.4g" | "wired" | "managed";
 
 export function ClientListView({
   snap,
@@ -327,6 +332,7 @@ export function ClientListView({
   onOpenTimeline,
   onSelectClient,
 }: ClientListViewProps) {
+  const [gateway,setGateway]=useState("all");
   const [scope, setScope] = useState<ClientScope>("all");
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState<"traffic" | "rate" | "name">("traffic");
@@ -345,6 +351,10 @@ export function ClientListView({
     const q = query.trim().toLowerCase();
     return snap.clients
       .filter((c) => {
+        if (scope === "offline" && c.online) return false;
+        if (gateway !== "all" && gateway !== (c.gateway || "unknown") &&
+          !(gateway === "ax6" && c.gateway === "dhcp") &&
+          !(c.gateway === "both" && (gateway === "ax6" || gateway === "71"))) return false;
         if (scope === "online" && !c.online) return false;
         if (scope === "5g" && c.band !== "5g") return false;
         if (scope === "2.4g" && c.band !== "2.4g" && c.band !== "iot") return false;
@@ -372,7 +382,7 @@ export function ClientListView({
             : -1;
         return traffic(b) - traffic(a);
       });
-  }, [snap.clients, scope, query, sortBy, managedClient]);
+  }, [snap.clients, gateway, scope, query, sortBy, managedClient]);
 
   const isClientPaused = (c: ClientDevice) =>
     control && c.mac ? deviceControlState(control, c.mac) === "paused" : Boolean(c.internetPaused);
@@ -382,6 +392,16 @@ export function ClientListView({
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-4 py-4 lg:gap-6 lg:px-8 lg:py-6">
+      <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--u5-ink-2)]">
+        <select aria-label="IPv4 网关筛选" className="u5-input" value={gateway} onChange={e=>setGateway(e.target.value)}>
+          <option value="all">全部 IPv4 网关</option>
+          <option value="ax6">AX6 · 192.168.31.1</option>
+          <option value="71">OpenWrt · 192.168.31.71</option>
+          <option value="both">两边均有记录</option>
+          <option value="unknown">网关未知</option>
+        </select>
+        <span>已筛选 {filtered.length} 台 · 按连接记录判断，离线设备显示历史归属</span>
+      </div>
       <div className="flex flex-col gap-3 md:hidden">
         <MobileGlassHeader
           title={tr("网络终端")}
@@ -440,7 +460,7 @@ export function ClientListView({
           options={[
             { id: "all", label: tr("全部 ({0})", counts.all) },
             { id: "online", label: tr("在线 ({0})", counts.online) },
-            { id: "wired", label: tr("有线 ({0})", counts.wired) },
+            { id: "offline", label: "离线 (" + (counts.all-counts.online) + ")" },
           ]}
         />
       </div>
@@ -453,7 +473,7 @@ export function ClientListView({
             options={[
               { id: "all", label: tr("全部 {0}", counts.all) },
               { id: "online", label: tr("在线 {0}", counts.online) },
-              { id: "wired", label: tr("有线 {0}", counts.wired) },
+              { id: "offline", label: "离线 " + (counts.all-counts.online) },
               { id: "managed", label: tr("已管控 {0}", counts.managed) },
             ]}
           />
@@ -501,7 +521,7 @@ export function ClientListView({
               <tr>
                 <th>{tr("终端设备")}</th>
                 <th>{tr("IP 地址")}</th>
-                <th>{tr("接入上联")}</th>
+                <th>{tr("IPv4 网关")}</th>
                 <th>{tr("代理出口")}</th>
                 <th>{tr("实时速率")}</th>
                 <th className="text-right">{tr("累计流量")}</th>

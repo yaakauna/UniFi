@@ -168,6 +168,7 @@ type DiskTelemetry struct {
 }
 
 type ClientTelemetry struct {
+	Gateway       string    `json:"gateway,omitempty"`
 	MAC           string    `json:"mac"`
 	IP            string    `json:"ip"`
 	Hostname      string    `json:"hostname"`

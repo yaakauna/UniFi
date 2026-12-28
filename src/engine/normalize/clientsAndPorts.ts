@@ -294,6 +294,7 @@ export function normalizeClients(
       id: mac.toLowerCase().replace(/:/g, "-"),
       name: displayName,
       alias,
+      gateway: c.gateway,
       hostname: hostname || ip,
       model: model || inferred.model,
       mac,
